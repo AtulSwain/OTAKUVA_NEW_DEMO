@@ -120,7 +120,11 @@ function premiereLabel(a: {
 const CONTINUES: Record<string, string> = { Prequel: 'Sequel to', PREQUEL: 'Sequel to', 'Parent story': 'Side story of' };
 const CONTINUED_BY: Record<string, string> = { Sequel: 'Sequel to', SEQUEL: 'Sequel to', 'Side story': 'Side story of' };
 
+// A newly published announcement is more authoritative than the provider id.
+// Titles without linked news still fall back to provider/import recency.
 const ANNOUNCED_ORDER = Prisma.sql`CASE WHEN a."anilistId" IS NULL AND a."firstImportedAt" > now() - interval '30 days' THEN 0 ELSE 1 END,
+             (SELECT MAX(n."publishedAt") FROM "NewsArticleAnime" na JOIN "NewsArticle" n ON n.id = na."articleId"
+                WHERE na."animeId" = a.id AND na.status = 'CONFIRMED' AND n.status = 'PUBLISHED' AND n."deletedAt" IS NULL) DESC NULLS LAST,
              a."anilistId" DESC NULLS LAST, a."firstImportedAt" DESC, a.id`;
 
 // Soonest premiere first, using only what's stored: the exact day, else the

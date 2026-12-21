@@ -21,7 +21,7 @@ const mainStudio = (a: AnnouncedAnime) => a.studios[0]?.name ?? null;
 /** How long each announcement stays in the big card. */
 const SLIDE_MS = 6000;
 /** How often the open page checks for newer announcements (only while the tab is visible). */
-const POLL_MS = 5 * 60 * 1000;
+const POLL_MS = 60 * 1000;
 
 /**
  * Homepage "Just Announced" (2026-11-01): front-page layout like the rest of

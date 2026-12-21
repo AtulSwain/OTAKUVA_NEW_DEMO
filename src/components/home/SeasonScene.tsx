@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './SeasonScene.module.css';
 
 /**
@@ -77,6 +77,8 @@ const PALETTES: Record<Season, Palette> = {
  */
 const ARTWORK: Partial<Record<Season, { src: string; small: string; position: string }>> = {
   Fall: { src: '/brand/seasons/fall.webp', small: '/brand/seasons/fall-sm.webp', position: '50% 22%' },
+  // Add the owner-supplied Christmas artwork at these paths when ready.
+  Winter: { src: '/brand/seasons/winter.webp', small: '/brand/seasons/winter.webp', position: '50% 22%' },
 };
 
 // Fixed particle layout (no randomness → same markup on server and client).
@@ -141,18 +143,21 @@ export function SeasonScene({ season }: { season: string }) {
   const p = PALETTES[key];
   const id = `scene-${key.toLowerCase()}`;
   const rising = key === 'Summer'; // fireflies drift up; everything else falls
+  const [artworkFailed, setArtworkFailed] = useState(false);
+  const artwork = ARTWORK[key] && !artworkFailed ? ARTWORK[key] : null;
 
   return (
     <div className={styles.scene} aria-hidden="true" data-scene="">
-      {ARTWORK[key] ? (
+      {artwork ? (
         <>
           <picture>
-            <source media="(max-width: 760px)" srcSet={ARTWORK[key]!.small} />
+            <source media="(max-width: 760px)" srcSet={artwork.small} />
             <img
-              src={ARTWORK[key]!.src}
+              src={artwork.src}
               alt=""
               className={styles.art}
-              style={{ objectPosition: ARTWORK[key]!.position }}
+              style={{ objectPosition: artwork.position }}
+              onError={() => setArtworkFailed(true)}
               decoding="async"
               fetchPriority="high"
             />

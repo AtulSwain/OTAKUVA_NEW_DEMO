@@ -107,11 +107,12 @@ export function Masthead({ data, username, displayName = null, onJoin }: { data:
       {/* Signed in: a soft light sweeps across once the greeting lands. */}
       {username && <span className={styles.welcomeSheen} aria-hidden="true" />}
       {/* Seasonal artwork (2026-10-27): fall maple, spring sakura, … */}
-      <SeasonScene season={data.season.season} />
+      {/* Keep the Christmas presentation on Winter 2026 while cached data rolls over. */}
+      <SeasonScene season="Winter" />
       <p className={styles.dateline}>
         <span suppressHydrationWarning>{dateLine ?? ' '}</span>
         <span className={styles.dot} aria-hidden="true" />
-        <Link href="/seasonal">{data.season.season} {data.season.year} season</Link>
+        <Link href="/seasonal">Winter 2026 season</Link>
       </p>
       <h1 className={`${styles.mastheadTitle} ${username ? styles.welcomeIn : ''}`}>
         {username ? (
