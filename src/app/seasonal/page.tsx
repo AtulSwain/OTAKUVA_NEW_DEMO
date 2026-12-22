@@ -11,8 +11,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ErrorState } from '../../components/ui/ErrorState';
 import styles from './seasonal.module.css';
 import { PageHead } from '../../components/ui/PageHead';
+import { SEASONS, currentAnimeSeason } from '../../lib/season';
 
-const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const;
 type Season = (typeof SEASONS)[number];
 
 // Opens on the season that's airing now (was hardcoded to Winter 2024, so
@@ -20,7 +20,7 @@ type Season = (typeof SEASONS)[number];
 // too, for announced titles.
 const NOW = new Date();
 const CURRENT_YEAR = NOW.getFullYear();
-const CURRENT_SEASON: Season = SEASONS[Math.floor(NOW.getMonth() / 3)];
+const CURRENT_SEASON: Season = currentAnimeSeason(NOW).season;
 const YEARS = Array.from({ length: 12 }, (_, i) => String(CURRENT_YEAR + 1 - i));
 
 /** ?season=fall&year=2025 (any case) — also what /anime/seasonal links redirect with. */

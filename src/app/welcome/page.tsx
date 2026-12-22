@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import { getAuthUserFromCookies } from '../../lib/auth';
 import { getLandingPosters } from '../../lib/landing/landingPosters';
 import { WelcomeClient } from './WelcomeClient';
-import { SiteJsonLd } from '../../components/seo/SiteJsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +31,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: { si
       : null;
   return (
     <>
-      <SiteJsonLd />
       <WelcomeClient posters={posters} gmailSignup={gmail} />
     </>
   );

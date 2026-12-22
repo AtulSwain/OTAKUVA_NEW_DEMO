@@ -18,7 +18,7 @@ export function SponsorAdRail({ placement = 'HOME_ABOVE_HYPE' }: { placement?: P
   const [ads, setAds] = useState<Ad[]>([]);
   useEffect(() => {
     let active = true;
-    fetch(`/api/sponsor-ads?placement=${encodeURIComponent(placement)}`, { cache: 'no-store' })
+    fetch(`/api/sponsor-ads?placement=${encodeURIComponent(placement)}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (!active) return;

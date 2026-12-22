@@ -52,6 +52,26 @@
 .keyName { font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .keyMore { font-size: 11px; color: rgba(255, 255, 255, 0.65); }
 
+/* Adapted-source spotlight: the author gets context beyond a name-only credit. */
+.authorSpotlight {
+  display: flex; flex-direction: column; gap: 14px; padding: 4px 0;
+}
+.authorHeading h2 { margin: 0; color: var(--text-primary); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.authorHeading p:last-child { margin: 5px 0 0; color: var(--text-secondary); font-size: 13px; }
+.authorCards { display: flex; flex-wrap: wrap; gap: 22px; }
+.authorCard {
+  display: flex; align-items: center; gap: 14px; min-width: min(100%, 390px);
+  color: inherit; text-decoration: none; transition: transform .2s ease;
+}
+.authorCard:hover { transform: translateY(-2px); }
+.authorPhoto { position: relative; width: 92px; height: 92px; flex: 0 0 92px; overflow: hidden; border-radius: 50%; background: var(--surface-elevated); box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.authorPhoto .initials { font-size: 20px; }
+.authorCopy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.authorCopy > strong { color: var(--text-primary); font-size: 15px; font-weight: 800; }
+.authorRole { color: var(--text-secondary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.authorAbout { display: -webkit-box; overflow: hidden; color: var(--text-muted); font-size: 12px; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.authorLink { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; color: var(--text-primary); font-size: 12px; font-weight: 700; }
+
 /* ── Everyone else: rounded-square avatars ── */
 .railScroll {
   display: grid; grid-auto-flow: column; grid-auto-columns: 96px; gap: 14px;
@@ -118,4 +138,8 @@
   .avatarWrapper { width: 64px; height: 64px; border-radius: 50%; }
   .staffName { font-size: 12.5px; }
   .staffRole { font-size: 11px; }
+  .authorCards { grid-template-columns: 1fr; }
+  .authorSpotlight { padding: 4px 0; }
+  .authorCard { min-width: 100%; }
+  .authorPhoto { width: 82px; height: 82px; flex-basis: 82px; }
 }

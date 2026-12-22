@@ -1,6 +1,6 @@
 /* Studio + creator pages (2026-10-19): one design, matching the homepage. */
 
-.page { width: 100%; max-width: var(--max-content-width, 1440px); margin: 0 auto; padding: 20px 24px 64px; overflow-x: clip; }
+.page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 20px var(--page-gutter) 64px; overflow-x: clip; }
 .section { margin-top: 40px; }
 
 /* ── Hero card (masthead look) ─────────────────────────────── */
@@ -70,7 +70,7 @@
 
 /* ── Two-up layout for small panels ─────────────────────────────── */
 .duo { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.panel { padding: 18px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-base, #121216); }
+.panel { padding: var(--ui-card-padding); border: var(--ui-border); border-radius: var(--ui-panel-radius); background: var(--surface-base, #121216); }
 
 /* ── Poster row ─────────────────────────────── */
 .posterRow { display: grid; grid-auto-flow: column; grid-auto-columns: 148px; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
@@ -127,7 +127,7 @@
 
 /* ── Studio cards ─────────────────────────────── */
 .studioGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.studioCard { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--surface-base, #121216); color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
+.studioCard { display: flex; align-items: center; gap: 12px; padding: 12px; border: var(--ui-border); border-radius: var(--ui-card-radius); background: var(--surface-base, #121216); color: inherit; text-decoration: none; transition: border-color 0.15s ease; }
 .studioCard:hover { border-color: var(--border-hover); }
 .studioText { display: flex; flex-direction: column; min-width: 0; }
 .studioText strong { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -142,7 +142,7 @@
 .chips .chipOn, .chips .chipOn:hover { background: #fff; border-color: #fff; color: #141416; }
 .chips .chipOn span { color: rgba(20, 20, 22, 0.6); }
 .sort { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; }
-.sort select { min-height: 34px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--surface-base, #121216); color: var(--text-primary); font: inherit; font-size: 13px; }
+.sort select { min-height: var(--ui-control-height); padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--ui-control-radius); background: var(--surface-base, #121216); color: var(--text-primary); font: inherit; font-size: 13px; }
 .worksGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; }
 .workCard { display: flex; flex-direction: column; gap: 3px; color: inherit; text-decoration: none; }
 .workPoster { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--surface-elevated, #1b1b22); margin-bottom: 6px; transition: transform 0.2s ease; }

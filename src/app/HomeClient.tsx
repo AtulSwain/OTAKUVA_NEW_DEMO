@@ -209,7 +209,7 @@ export function HomeClient({
           <>
             {(data.topRated?.length ?? 0) > 0 && (
               <section className={front.block} aria-labelledby="top-rated">
-                <SectionHead kicker="Already out · ranked" title="Top Rated" id="top-rated" href="/rankings" linkLabel="All rankings" />
+                <SectionHead kicker="Provider-wide scores" title="Highest Scored" id="top-rated" href="/rankings" linkLabel="Community leaderboard" />
                 <div className={styles.rail}>
                   {(data.topRated || []).map((anime, idx) => {
                     const title = getAnimeDisplayTitle(anime);
@@ -313,7 +313,7 @@ export function HomeClient({
                 firstYear: null,
                 latestYear: null,
                 posters: studio.knownFor.map((a) => a.posterImage || a.posterUrl).filter((p): p is string => typeof p === 'string' && p.length > 0).slice(0, 3),
-                knownFor: studio.knownFor[0] ? getAnimeDisplayTitle(studio.knownFor[0]) : null,
+                knownFor: studio.knownFor.map((work) => getAnimeDisplayTitle(work)).filter(Boolean).join(' · ') || null,
               }))}
             />
           </section>

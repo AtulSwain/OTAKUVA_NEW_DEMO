@@ -14,7 +14,7 @@ type PublicAd = { id: string; title: string | null; imageUrl: string | null; vid
  */
 export async function GET(request: Request) {
   const [settings] = await prisma.$queryRaw<{ sponsorAdsEnabled: boolean }[]>`SELECT "sponsorAdsEnabled" FROM "MonetizationSetting" WHERE id = 'main' LIMIT 1`;
-  if (!settings?.sponsorAdsEnabled) return NextResponse.json({ ads: [] });
+  if (!settings?.sponsorAdsEnabled) return NextResponse.json({ ads: [] }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   const requestedPlacement = new URL(request.url).searchParams.get('placement');
   const placement = requestedPlacement === SPONSOR_AD_PLACEMENTS.ANIME
     ? SPONSOR_AD_PLACEMENTS.ANIME
@@ -24,5 +24,5 @@ export async function GET(request: Request) {
   const ads = placement === SPONSOR_AD_PLACEMENTS.ANIME
     ? await prisma.$queryRaw<PublicAd[]>`SELECT id, title, "imageUrl", "videoUrl", "clickUrl", "altText" FROM "SponsorAd" WHERE enabled = true AND placement = ${placement} AND ("startsAt" IS NULL OR "startsAt" <= ${now}) AND ("endsAt" IS NULL OR "endsAt" >= ${now}) ORDER BY "createdAt" ASC, id ASC LIMIT ${limit}`
     : await prisma.$queryRaw<PublicAd[]>`SELECT id, title, "imageUrl", "videoUrl", "clickUrl", "altText" FROM "SponsorAd" WHERE enabled = true AND placement = ${placement} AND ("startsAt" IS NULL OR "startsAt" <= ${now}) AND ("endsAt" IS NULL OR "endsAt" >= ${now}) ORDER BY "updatedAt" DESC LIMIT ${limit}`;
-  return NextResponse.json({ ads, rotate: placement === SPONSOR_AD_PLACEMENTS.ANIME }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json({ ads, rotate: placement === SPONSOR_AD_PLACEMENTS.ANIME }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
 }

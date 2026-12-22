@@ -52,6 +52,23 @@ const MAX_PAGES = 5;
 /** An episode counts as "airing now" for this long after its start time. */
 const AIRING_WINDOW_MS = 30 * 60 * 1000;
 
+async function fetchScheduleJson(url: string, timeoutMs = 15_000): Promise<any> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+    if (!response.ok) throw new Error(`Schedule request failed: ${response.status}`);
+    const payload = await response.json();
+    if (!payload || payload.success === false) throw new Error(payload?.error || 'Invalid schedule response');
+    return payload;
+  } catch (error: any) {
+    if (error?.name === 'AbortError') throw new Error('Schedule request timed out');
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
 /** "2026-10-16" for the given instant, in the given time zone. */
 function dateKeyIn(timeZone: string, at: Date = new Date()): string {
   try {
@@ -153,9 +170,8 @@ export default function SchedulePage() {
     try {
       let items: EnrichedScheduleItem[] = [];
       if (activeTab === 'up_next') {
-        const res = await fetch(`/api/schedule/up-next?timezone=${encodeURIComponent(timezone)}`);
-        if (!res.ok) throw new Error(String(res.status));
-        items = (await res.json()).data || [];
+        const payload = await fetchScheduleJson(`/api/schedule/up-next?timezone=${encodeURIComponent(timezone)}`);
+        items = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.schedule) ? payload.schedule : [];
       } else {
         const base = new URLSearchParams({ timezone, library: libraryOnly ? 'true' : 'false', limit: String(PAGE_SIZE) });
         if (activeTab === 'upcoming') {
@@ -171,14 +187,14 @@ export default function SchedulePage() {
         // Follow pagination so a busy week is never silently cut short.
         for (let page = 1; page <= MAX_PAGES; page++) {
           base.set('page', String(page));
-          const res = await fetch(`/api/schedule?${base.toString()}`);
-          if (!res.ok) throw new Error(String(res.status));
-          const json = await res.json();
-          items = items.concat(json.data || json.schedule || []);
+          const json = await fetchScheduleJson(`/api/schedule?${base.toString()}`);
+          const pageItems = Array.isArray(json.data) ? json.data : Array.isArray(json.schedule) ? json.schedule : [];
+          items = items.concat(pageItems);
           if (!json.meta?.hasNextPage) break;
         }
       }
-      items.sort((a, b) => a.airingAtUtc.localeCompare(b.airingAtUtc));
+      items = items.filter((item) => item && item.id && item.animeId && item.airingAtUtc);
+      items.sort((a, b) => String(a.airingAtUtc).localeCompare(String(b.airingAtUtc)));
       setSchedules(items);
       const remMap: Record<string, boolean> = {};
       items.forEach((it) => {
@@ -188,7 +204,8 @@ export default function SchedulePage() {
     } catch (err) {
       console.error('Failed to load schedule:', err);
       setLoadError(true);
-      setSchedules([]);
+      // Keep the last successful result available instead of replacing the
+      // schedule with a blank error screen during a transient provider failure.
     } finally {
       setLoading(false);
     }
@@ -387,7 +404,7 @@ export default function SchedulePage() {
             <div key={i} className={styles.skeletonRow} />
           ))}
         </div>
-      ) : loadError ? (
+      ) : loadError && schedules.length === 0 ? (
         <div className={styles.emptyState} role="alert">
           <AlertCircle size={32} aria-hidden="true" />
           <h3>Couldn&apos;t load the schedule</h3>

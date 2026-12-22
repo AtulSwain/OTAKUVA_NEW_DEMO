@@ -1,5 +1,6 @@
 import { prisma } from './prisma';
 import { getGenreArtwork, type GenreArtwork } from './browseService';
+import { SEASONS } from './season';
 
 /**
  * Browse = a directory of ways into the catalog (genres, formats, seasons,
@@ -32,8 +33,6 @@ const FORMATS = [
   { key: 'ONA', label: 'ONA', db: ['ONA'], hint: 'Released online' },
   { key: 'Special', label: 'Specials', db: ['Special', 'TV Special', 'TV_SPECIAL'], hint: 'One-offs & extras' },
 ];
-
-const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'] as const;
 
 function seasonAt(offset: number, now = new Date()) {
   const idx = Math.floor(now.getMonth() / 3) + offset;

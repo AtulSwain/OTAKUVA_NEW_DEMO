@@ -1,0 +1,10 @@
+.loading { min-height: 62vh; padding: clamp(32px, 8vw, 88px) clamp(18px, 4vw, 56px); background: var(--bg-primary, #141416); }
+.heroLine, .titleLine, .metaLine, .card { background: linear-gradient(100deg, rgba(255,255,255,.045), rgba(255,255,255,.10), rgba(255,255,255,.045)); background-size: 220% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.heroLine { width: 18%; min-width: 110px; height: 10px; border-radius: 99px; margin-bottom: 20px; }
+.titleLine { width: min(460px, 72%); height: 48px; border-radius: 12px; margin-bottom: 14px; }
+.metaLine { width: min(300px, 52%); height: 12px; border-radius: 99px; margin-bottom: 48px; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 190px); gap: 16px; overflow: hidden; }
+.card { aspect-ratio: 2 / 3; border-radius: 16px; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) { .heroLine, .titleLine, .metaLine, .card { animation: none; } }

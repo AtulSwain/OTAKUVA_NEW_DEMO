@@ -157,7 +157,7 @@ export function ReleaseSchedule({ items }: { items: ReleaseScheduleItem[] }) {
                             {at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
                           </time>
                           <span className={styles.poster}>
-                            <AnimeImage src={e.anime.posterUrl || undefined} alt="" fill sizes="44px" />
+                            <AnimeImage src={e.anime.posterUrl || undefined} alt={`${e.anime.title} poster`} fill sizes="44px" />
                           </span>
                           <span className={styles.info}>
                             <span className={styles.animeTitle}>{e.anime.title}</span>

@@ -18,6 +18,7 @@ html {
 
 body {
   overflow-anchor: none;
+  overflow-x: hidden;
 }
 
 html,
@@ -119,6 +120,20 @@ input:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.4);
   outline-offset: 2px;
 }
+
+/* Consistent native controls for legacy screens that do not provide a module
+   rule. Component-specific controls remain free to use their own pill style. */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  min-height: var(--ui-control-height, 42px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--ui-control-radius, 12px);
+  background: var(--surface-base);
+  color: var(--text-primary);
+}
+input::placeholder,
+textarea::placeholder { color: var(--text-muted); }
 
 /* Accessibility & Motion reduction */
 @media (prefers-reduced-motion: reduce) {

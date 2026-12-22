@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Award, CalendarDays, Clapperboard, Flame, Gem, Popcorn, Star, Trophy, type LucideIcon } from 'lucide-react';
+import { Award, CalendarDays, Check, Clapperboard, Flame, Gem, Popcorn, ShieldCheck, Star, Trophy, type LucideIcon } from 'lucide-react';
 import { RankedRow } from '../../components/browse/RankedRow';
 import { getBrowseList } from '../../lib/browseService';
 import {
@@ -107,9 +107,14 @@ export default async function TopPicksPage({ searchParams }: { searchParams: Rec
             {BROWSE_COUNTRIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         </label>
-        <label className={styles.check}>
+        <label className={`${styles.familyFilter} ${state.family ? styles.familyFilterActive : ''}`}>
+          <span className={styles.familyIcon} aria-hidden="true"><ShieldCheck size={19} /></span>
+          <span className={styles.familyCopy}>
+            <span className={styles.familyTitle}>Family Friendly</span>
+            <span className={styles.familyHint}>Skip mature themes</span>
+          </span>
           <input type="checkbox" name="family" value="1" defaultChecked={state.family} />
-          <span>Family-friendly</span>
+          <span className={styles.familyToggle} aria-hidden="true"><Check size={14} /></span>
         </label>
         <button type="submit" className={styles.apply}>Apply</button>
         {anyFilter && <Link href={browseHref({ tab })} className={styles.clear}>Clear all</Link>}
@@ -119,9 +124,7 @@ export default async function TopPicksPage({ searchParams }: { searchParams: Rec
         <h2 id="list-title">{active.label}{state.genre ? `: ${state.genre}` : ''}</h2>
         <p className={styles.blurb}>{active.blurb}</p>
         {items.length > 0 && <p className={styles.blurb}>{items.length} {items.length === 1 ? 'title' : 'titles'}</p>}
-        {state.family && (
-          <p className={styles.blurb}>Family-friendly hides titles with Ecchi, Horror, Gore or Nudity tags. There is no official age rating.</p>
-        )}
+        {state.family && <p className={`${styles.blurb} ${styles.familyNote}`}><ShieldCheck size={15} aria-hidden="true" /> Showing titles without Ecchi, Horror, Gore, Hentai or Nudity tags. This is a content filter, not an official age rating.</p>}
 
         {items.length > 0 ? (
           <List className={styles.list}>

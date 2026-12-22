@@ -19,8 +19,10 @@ export async function GET(request: NextRequest) {
 
     const season = (searchParams.get('season') || defaultSeason).toUpperCase();
     const year = parseInt(searchParams.get('year') || String(currentYear), 10);
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = Math.min(50, parseInt(searchParams.get('limit') || '24', 10));
+    const requestedPage = Number.parseInt(searchParams.get('page') || '1', 10);
+    const requestedLimit = Number.parseInt(searchParams.get('limit') || '24', 10);
+    const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit = Number.isFinite(requestedLimit) ? Math.min(50, Math.max(1, requestedLimit)) : 24;
     const skip = (page - 1) * limit;
 
     const where: any = {
@@ -76,7 +78,7 @@ export async function GET(request: NextRequest) {
         total,
         totalPages: Math.ceil(total / limit) || 1,
       },
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   } catch (err: any) {
     console.error('Seasonal API error:', err);
     return NextResponse.json({ error: 'Failed to fetch seasonal anime' }, { status: 500 });

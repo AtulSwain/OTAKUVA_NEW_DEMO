@@ -292,25 +292,39 @@ const getPublicHomeSections = unstable_cache(
 
         // 7. Studios
         section([], async () => {
-          const rows = await prisma.studio.findMany({
-            where: {
-              publicationState: 'PUBLISHED',
-              status: { not: 'MERGED' },
-              slug: { not: null },
+          // Keep the homepage useful for discovery: catalog size alone hides
+          // culturally important studios such as Studio Ghibli behind large
+          // catalog aggregators. These are still real DB rows and their works
+          // remain sourced from the linked AnimeStudio records below.
+          const featuredSlugs = [
+            'studio-ghibli', 'kyoto-animation', 'madhouse', 'mappa',
+            'ufotable', 'bones', 'toei-animation', 'production-ig',
+          ];
+          const studioInclude = {
+            _count: { select: { animeStudios: true } },
+            animeStudios: {
+              take: 4,
+              include: { anime: { include: animeInclude } },
+              // Most-watched first, so "Known for" is the show people know.
+              orderBy: { anime: { members: { sort: 'desc', nulls: 'last' } } },
             },
-            // The studios with the most catalogued work — the names people know.
-            orderBy: [{ animeStudios: { _count: 'desc' } }, { updatedAt: 'desc' }],
-            take: 8,
-            include: {
-              _count: { select: { animeStudios: true } },
-              animeStudios: {
-                take: 4,
-                include: { anime: { include: animeInclude } },
-                // Most-watched first, so "Known for" is the show people know.
-                orderBy: { anime: { members: { sort: 'desc', nulls: 'last' } } },
-              },
-            },
-          });
+          } as const;
+          const [popularRows, featuredRows] = await Promise.all([
+            prisma.studio.findMany({
+              where: { publicationState: 'PUBLISHED', status: { not: 'MERGED' }, slug: { not: null } },
+              orderBy: [{ animeStudios: { _count: 'desc' } }, { updatedAt: 'desc' }],
+              take: 8,
+              include: studioInclude,
+            }),
+            prisma.studio.findMany({
+              where: { publicationState: 'PUBLISHED', status: { not: 'MERGED' }, slug: { in: featuredSlugs } },
+              include: studioInclude,
+            }),
+          ]);
+          const featuredRank = new Map(featuredSlugs.map((slug, i) => [slug, i]));
+          const rows = [...new Map([...featuredRows, ...popularRows].map((studio) => [studio.id, studio])).values()]
+            .sort((a, b) => (featuredRank.get(a.slug || '') ?? 999) - (featuredRank.get(b.slug || '') ?? 999) || b._count.animeStudios - a._count.animeStudios)
+            .slice(0, 8);
 
           return rows.flatMap((studio) => {
             const name = sanitizePublicEntityName(studio.adminOverrideName || studio.name);
@@ -332,7 +346,7 @@ const getPublicHomeSections = unstable_cache(
               knownFor,
               projectCount: studio._count.animeStudios,
             }];
-          }).slice(0, 4);
+          });
         }),
 
         // 8. Creators: the people who make the shows — directors, original
@@ -558,9 +572,13 @@ async function getTrackingSection(authUser: AuthenticatedUser | null) {
  *  call this directly from a server component instead of self-fetching
  *  `/api/home` over HTTP. */
 export async function getHomeData(authUser: AuthenticatedUser | null) {
-  ensureFreshNews();
-  ensureFreshSchedule();
-  ensureHypePremiereNotifications();
+  // Provider refreshes are background/cron work, not homepage work. Running
+  // them here made a normal visitor wait behind slow external feeds.
+  if (process.env.OTAKUVA_ENABLE_REQUEST_REFRESH === 'true') {
+    ensureFreshNews();
+    ensureFreshSchedule();
+    ensureHypePremiereNotifications();
+  }
   const [publicSections, continueWatching, tracking, frontPage] = await Promise.all([
     getPublicHomeSections(),
     getContinueWatchingSection(authUser),

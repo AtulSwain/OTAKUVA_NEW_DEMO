@@ -12,7 +12,7 @@ import { VibeModal } from '../../../components/anime/VibeModal';
 import type { VibeSummary } from '../../../lib/rating/vibeGrades';
 import { CharacterPreview } from '../../../components/anime/CharacterPreview';
 import { EpisodeQuickList } from '../../../components/anime/EpisodeQuickList';
-import { StaffRail } from '../../../components/anime/StaffRail';
+import { OriginalAuthorSpotlight, StaffRail } from '../../../components/anime/StaffRail';
 import { ProductionTimeline, buildTimelineEvents } from '../../../components/anime/ProductionTimeline';
 import { PersonalizedRecommendations, RecommendationItem } from '../../../components/anime/PersonalizedRecommendations';
 import { AnimeNewsList } from '../../../components/anime/AnimeNewsList';
@@ -608,7 +608,7 @@ export default function AnimeDetailClient({
             {/* 1. OVERVIEW & STORY SYNOPSIS */}
             <section id="overview" className={styles.contentSection} aria-label="Story Overview">
               <div className={styles.sectionHead}>
-                <h2 className={styles.sectionTitle}>Overview</h2>
+                <h2 className={styles.sectionTitle}>About</h2>
                 <span className={styles.sectionSubtitle}>
                   {anime.year ? `${anime.season || ''} ${anime.year}` : 'Official Synopsis'}
                 </span>
@@ -626,6 +626,8 @@ export default function AnimeDetailClient({
                 {isSynopsisExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
               </button>
             </section>
+
+            <OriginalAuthorSpotlight staff={staff} source={anime.source} />
 
 
             {/* 1a. DETAILS — every stored fact not already in the hero/overview */}

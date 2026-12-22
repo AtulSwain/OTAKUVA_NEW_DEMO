@@ -15,9 +15,9 @@ interface AnimeImageProps {
   sizes?: string;
   style?: React.CSSProperties;
   /**
-   * Serve the source file as-is (default). Re-encoding an already-compressed
-   * provider JPEG at the optimizer's quality 75 added visible grain/blocking
-   * to artwork; pass `false` only where a large source must be shrunk.
+   * Anime artwork comes from third-party CDNs that do not reliably support
+   * Next's optimizer proxy. Direct delivery is the safe default; pass `false`
+   * only after verifying the source works through /_next/image.
    */
   unoptimized?: boolean;
 }
@@ -37,6 +37,11 @@ export const AnimeImage: React.FC<AnimeImageProps> = ({
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  React.useEffect(() => {
+    setHasError(false);
+    setIsLoading(true);
+  }, [src]);
+
   const fallbackPlaceholder = getEntitySvgPlaceholder('ANIME', alt);
 
   // Filter out bad/missing URLs
@@ -53,7 +58,7 @@ export const AnimeImage: React.FC<AnimeImageProps> = ({
           alt={alt || 'Anime Artwork'}
           fill
           priority={priority}
-          unoptimized={unoptimized}
+          unoptimized={unoptimized || cleanSrc.startsWith('data:')}
           sizes={sizes || '(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 16vw'}
           className={className}
           onLoad={() => setIsLoading(false)}
@@ -78,7 +83,7 @@ export const AnimeImage: React.FC<AnimeImageProps> = ({
       width={width || 200}
       height={height || 300}
       priority={priority}
-      unoptimized={unoptimized}
+      unoptimized={unoptimized || cleanSrc.startsWith('data:')}
       sizes={sizes}
       className={className}
       onLoad={() => setIsLoading(false)}

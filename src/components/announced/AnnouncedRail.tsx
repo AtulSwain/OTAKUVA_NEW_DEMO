@@ -47,7 +47,7 @@ export function AnnouncedRail() {
   useEffect(() => {
     let alive = true;
     const load = () =>
-      fetch(`/api/announced?limit=${LIST_COUNT + 1}`, { cache: 'no-store' })
+      fetch(`/api/announced?limit=${LIST_COUNT + 1}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (!alive) return;

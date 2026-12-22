@@ -7,6 +7,7 @@ import { THEME_INIT_SCRIPT } from '../lib/theme/themes';
 import { ScrollReset } from '../components/shell/ScrollReset';
 import { SCROLL_INIT_SCRIPT } from '../lib/scroll/scrollInit';
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from '../lib/seo/site';
+import { SiteJsonLd } from '../components/seo/SiteJsonLd';
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined;
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || undefined;
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'OTAKUVA — Track what you watch.', template: '%s · OTAKUVA' },
   description: DEFAULT_DESCRIPTION,
+  alternates: { canonical: '/' },
   keywords: ['anime', 'anime tracker', 'anime database', 'otakuva', 'anime list', 'seasonal anime', 'anime schedule', 'anime reviews', 'episode ratings'],
   authors: [{ name: 'OTAKUVA' }],
   openGraph: {
@@ -61,9 +63,10 @@ export default function RootLayout({
         {/* Pages open at the top: no restored scroll position on refresh (ScrollReset.tsx). */}
         <script dangerouslySetInnerHTML={{ __html: SCROLL_INIT_SCRIPT }} />
       </head>
-      <body className={inter.className}>
+      <body>
         <ScrollReset />
         <AppShell>{children}</AppShell>
+        <SiteJsonLd />
         {/* Vercel Web Analytics: page views only, no cookies. Sends nothing outside Vercel deployments. */}
         <Analytics />
       </body>

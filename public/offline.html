@@ -27,10 +27,20 @@
 <body>
 <main>
   <img src="/brand/otakuva-mark.png" alt="" width="64" height="64">
-  <h1>You&rsquo;re offline</h1>
-  <p>OTAKUVA needs a connection to load this page. Your library and ratings are safe. Try again once you&rsquo;re back online.</p>
+  <h1 id="title">OTAKUVA is temporarily unavailable</h1>
+  <p id="message">The OTAKUVA server could not be reached. Your internet connection may still be working. Your library and ratings are safe; try again in a moment.</p>
   <button type="button" onclick="location.reload()">Try again</button>
 </main>
-<script>window.addEventListener('online', function () { location.reload(); });</script>
+<script>
+  function updateNetworkMessage() {
+    var online = navigator.onLine !== false;
+    document.getElementById('title').textContent = online ? 'OTAKUVA is temporarily unavailable' : 'You\'re offline';
+    document.getElementById('message').textContent = online
+      ? 'The OTAKUVA server could not be reached. Your internet connection may still be working. Your library and ratings are safe; try again in a moment.'
+      : 'OTAKUVA needs an internet connection to load this page. Your library and ratings are safe. Try again once your connection returns.';
+  }
+  updateNetworkMessage();
+  window.addEventListener('online', function () { location.reload(); });
+</script>
 </body>
 </html>

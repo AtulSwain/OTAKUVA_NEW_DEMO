@@ -1,6 +1,6 @@
 .card {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  padding: 20px 22px; border-radius: 18px;
+  padding: var(--ui-card-padding); border-radius: var(--ui-panel-radius);
   background: var(--surface-base); box-shadow: var(--depth-1, none), inset 0 0 0 1px var(--border-subtle);
 }
 .icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-active); color: var(--text-primary); flex: none; }

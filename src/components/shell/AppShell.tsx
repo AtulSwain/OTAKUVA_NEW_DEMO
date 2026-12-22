@@ -102,6 +102,7 @@ const ShellContent: React.FC<AppShellProps> = ({ children }) => {
         children
       ) : (
         <>
+          <a href="#main-content" className={styles.skipLink}>Skip to main content</a>
           {/* 1. Global Dark + Grey Top Navigation Bar */}
           <Header
             onOpenSearch={() => setIsSearchOpen(true)}
@@ -109,7 +110,7 @@ const ShellContent: React.FC<AppShellProps> = ({ children }) => {
           />
 
           {/* 2. Main Content Viewport */}
-          <main className={styles.contentArea}>
+          <main id="main-content" className={styles.contentArea}>
             <div ref={contentRef} className={isBleed ? styles.contentBleed : isWide ? `${styles.contentInner} ${styles.contentWide}` : styles.contentInner}>{children}</div>
           </main>
 

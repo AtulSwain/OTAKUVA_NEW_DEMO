@@ -1,6 +1,6 @@
 :root {
   --accent-badge: #FF7A59;
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif;
   /* =========================================================================
      OTAKUVA — "a quiet, premium digital archive for anime culture"
      Black & grey theme (owner, 2026-10-20), matching the logo and the
@@ -194,6 +194,14 @@
   --section-gap-sm: 36px;
   --card-radius: 16px;
   --card-hover-lift: -3px;
+  /* Shared UI contract: use these for new and normalized legacy screens. */
+  --ui-control-height: 42px;
+  --ui-control-radius: 12px;
+  --ui-card-radius: 16px;
+  --ui-panel-radius: 18px;
+  --ui-card-padding: 16px;
+  --ui-section-gap: 56px;
+  --ui-border: 1px solid var(--border-subtle);
 
   /* 12. Shadow System */
   --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);

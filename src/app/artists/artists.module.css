@@ -13,17 +13,17 @@
 .roleChipActive, .roleChipActive:hover { background: #fff; color: #000; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
-.search { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-base); color: var(--text-muted); }
+.search { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; min-height: var(--ui-control-height); padding: 0 14px; border: var(--ui-border); border-radius: var(--ui-control-radius); background: var(--surface-base); color: var(--text-muted); }
 .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 15px; outline: none; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search button { display: inline-flex; padding: 4px; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
 .search:focus-within { border-color: var(--border-hover); }
 .sort { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
-.sort select { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-base); color: var(--text-primary); font: inherit; font-size: 14px; }
+.sort select { min-height: var(--ui-control-height); padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--ui-control-radius); background: var(--surface-base); color: var(--text-primary); font: inherit; font-size: 14px; }
 .meta { margin: 18px 0 0; font-size: 14px; color: var(--text-secondary); }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 16px; }
-.card { display: flex; gap: 14px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface-base); color: var(--text-primary); text-decoration: none; transition: border-color var(--transition-fast), transform var(--transition-fast); }
+.card { display: flex; gap: 14px; padding: 12px; border: var(--ui-border); border-radius: var(--ui-card-radius); background: var(--surface-base); color: var(--text-primary); text-decoration: none; transition: border-color var(--transition-fast), transform var(--transition-fast); }
 .card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
 .photo { flex: 0 0 auto; width: 72px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, 0.06); display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
