@@ -225,7 +225,7 @@ export const OriginalAuthorSpotlight: React.FC<{ staff?: StaffMember[]; source?:
       <div className={styles.authorCards}>
         {authors.map((author) => (
           <Wrap key={`author-${author.key}`} href={author.href} className={styles.authorCard} title={`${author.name} — ${author.roles.join(', ')}`}>
-            <Portrait name={author.name} image={author.image} sizes="92px" className={styles.authorPhoto} />
+            <Portrait name={author.name} image={author.image} sizes="108px" className={styles.authorPhoto} />
             <span className={styles.authorCopy}>
               <strong>{author.name}</strong>
               <span className={styles.authorRole}>{author.roles.join(' · ')}</span>
