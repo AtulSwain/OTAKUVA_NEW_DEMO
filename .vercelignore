@@ -1,0 +1,23 @@
+# Local build output and archives
+.next
+.next-verify
+.next-slider
+.next.zip
+*.next.zip
+out
+coverage
+
+# Local tooling and repository metadata
+.git
+.vscode
+.claude
+Claude outputs
+
+# Local configuration and environment files
+.env
+.env.*
+!.env.example
+
+# Local scratch data
+scratch
+*.tsbuildinfo

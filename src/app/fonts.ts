@@ -1,9 +1,4 @@
-import { Inter } from 'next/font/google'
-
-// Apple-TV-style UI: one neutral grotesque, tight tracking on display sizes.
-export const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
+// Keep the established system sans-serif stack. Loading a remote font at build
+// time made the UI change whenever Google Fonts was unavailable.
+export const inter = { variable: '' } as const;
 

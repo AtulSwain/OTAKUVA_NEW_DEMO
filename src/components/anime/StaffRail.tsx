@@ -14,11 +14,14 @@ export interface StaffMember {
   slug?: string;
   image?: string;
   imageUrl?: string;
+  about?: string | null;
   person?: {
     id?: string;
     name?: string;
     imageUrl?: string;
     slug?: string;
+    about?: string | null;
+    occupations?: string[];
   };
 }
 
@@ -34,6 +37,8 @@ interface Credit {
   roles: string[];
   image: string | null;
   href: string | null;
+  about: string | null;
+  occupations: string[];
   rank: number;
 }
 
@@ -68,7 +73,16 @@ function mergeCredits(staff: StaffMember[]): Credit[] {
       existing.rank = Math.min(existing.rank, roleRank(role));
       existing.image = existing.image || image;
     } else {
-      byKey.set(key, { key: `${key}-${idx}`, name, roles: [role], image, href: slug ? `/person/${slug}` : null, rank: roleRank(role) });
+      byKey.set(key, {
+        key: `${key}-${idx}`,
+        name,
+        roles: [role],
+        image,
+        href: slug ? `/person/${slug}` : null,
+        about: p.about || p.person?.about || null,
+        occupations: p.person?.occupations || [],
+        rank: roleRank(role),
+      });
     }
   });
   return Array.from(byKey.values()).map((c) => ({ ...c, roles: c.roles.sort((a, b) => roleRank(a) - roleRank(b)) }));
@@ -189,5 +203,38 @@ export const StaffRail: React.FC<StaffRailProps> = ({ staff = [], onViewAll }) =
         </>
       )}
     </div>
+  );
+};
+
+/** Author context shown directly below the anime's About section. */
+export const OriginalAuthorSpotlight: React.FC<{ staff?: StaffMember[]; source?: string | null }> = ({ staff = [], source }) => {
+  const adaptedSource = /manga|light novel|web novel|novel|visual novel|game|book/i.test(source || '');
+  if (!adaptedSource) return null;
+  const authors = mergeCredits(Array.isArray(staff) ? staff : [])
+    .filter((c) => c.roles.some((role) => /author|original story|original creator|manga/i.test(role)))
+    .slice(0, 2);
+  if (authors.length === 0) return null;
+
+  return (
+    <section className={styles.authorSpotlight} aria-labelledby="original-author-title">
+      <div className={styles.authorHeading}>
+        <p className={styles.restLabel}>Original source</p>
+        <h2 id="original-author-title">About the original author</h2>
+        <p>The creator behind the manga or novel this anime is based on.</p>
+      </div>
+      <div className={styles.authorCards}>
+        {authors.map((author) => (
+          <Wrap key={`author-${author.key}`} href={author.href} className={styles.authorCard} title={`${author.name} — ${author.roles.join(', ')}`}>
+            <Portrait name={author.name} image={author.image} sizes="108px" className={styles.authorPhoto} />
+            <span className={styles.authorCopy}>
+              <strong>{author.name}</strong>
+              <span className={styles.authorRole}>{author.roles.join(' · ')}</span>
+              {author.about && <span className={styles.authorAbout}>{author.about.slice(0, 180)}{author.about.length > 180 ? '…' : ''}</span>}
+              {author.href && <span className={styles.authorLink}>Read more <ChevronRight size={13} aria-hidden="true" /></span>}
+            </span>
+          </Wrap>
+        ))}
+      </div>
+    </section>
   );
 };

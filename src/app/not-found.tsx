@@ -4,7 +4,8 @@ import { Compass, Home } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div
+    <main
+      aria-labelledby="not-found-title"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -30,10 +31,11 @@ export default function NotFound() {
           marginBottom: '8px',
         }}
       >
-        <Compass size={28} />
+        <Compass size={28} aria-hidden="true" />
       </div>
 
       <h1
+        id="not-found-title"
         style={{
           fontSize: '24px',
           fontWeight: 700,
@@ -78,7 +80,7 @@ export default function NotFound() {
             textDecoration: 'none',
           }}
         >
-          <Home size={14} />
+          <Home size={14} aria-hidden="true" />
           <span>Back to Home</span>
         </Link>
 
@@ -98,10 +100,10 @@ export default function NotFound() {
             textDecoration: 'none',
           }}
         >
-          <Compass size={14} />
+          <Compass size={14} aria-hidden="true" />
           <span>Explore Catalog</span>
         </Link>
       </div>
-    </div>
+    </main>
   );
 }

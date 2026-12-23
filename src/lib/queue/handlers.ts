@@ -23,13 +23,15 @@ import { syncEngine } from '../syncEngine';
 import { getFailoverProvider } from '../providers';
 import { ScheduleEngine } from '../engine/schedule/scheduleEngine';
 import { newsEngine } from '../engine/news/newsEngine';
-import { getJikanAnimeFull, getJikanSeasonalAnime, getJikanTopAnime, syncJikanAnimeToDatabase } from '../jikanService';
+import { getJikanAnimeCatalogPage, getJikanAnimeFull, getJikanSeasonalAnime, getJikanTopAnime, syncJikanAnimeToDatabase } from '../jikanService';
 import { runEpisodeBackfillBatch } from '../catalog/episodeBackfillEngine';
 import { runMaturationBatch } from '../badges/countingService';
 import { logger } from '../logger';
 import { getRedisConnection } from './connection';
 import type { SyncJobName } from './queue';
+import { runDeadLetterSweep } from '../deadLetterSweep';
 import { JOB_TYPES } from './jobTypes';
+import { enqueueSyncJob } from './enqueue';
 import {
   markSyncJobRunning,
   completeSyncJob,
@@ -223,6 +225,21 @@ async function handleBadgeMaturation(job: Job<{ syncJobId: string }>) {
 }
 
 // ---------------------------------------------------------------------------
+// 'dead-letter:sweep' (2026-11-06) — merges duplicate DeadLetterQueue rows,
+// retries what's retryable, archives what's exhausted. Recurring only.
+// ---------------------------------------------------------------------------
+async function handleDeadLetterSweep(job: Job<{ syncJobId: string }>) {
+  const { syncJobId } = job.data;
+  await markSyncJobRunning(syncJobId, job.attemptsMade);
+  const result = await runDeadLetterSweep({ batchSize: 500 });
+  await completeSyncJob(syncJobId, {
+    processedCount: result.examined,
+    updatedCount: result.recovered,
+  });
+  return result;
+}
+
+// ---------------------------------------------------------------------------
 // 'anime-import' — was POST /api/admin/anime/import
 // (src/lib/ingestion/jikanImportJob.ts's JikanImportJobManager)
 // ---------------------------------------------------------------------------
@@ -311,8 +328,9 @@ async function handleAnimeImport(job: Job<AnimeImportData>) {
     }
 
     try {
-      const res =
-        mode === 'SEASON'
+      const res = mode === 'FULL'
+        ? await getJikanAnimeCatalogPage(currentPage, 25)
+        : mode === 'SEASON'
           ? await getJikanSeasonalAnime(new Date().getFullYear(), 'summer', currentPage, 25)
           : await getJikanTopAnime(currentPage, 25);
 
@@ -370,6 +388,20 @@ async function handleAnimeImport(job: Job<AnimeImportData>) {
 
   if (reachedEnd) {
     await completeSyncJob(syncJobId, finalPatch);
+  } else if (mode === 'FULL' && failedPages.length === 0) {
+    // One admin start now walks the full paginated catalogue. Each bounded
+    // worker run hands off to the next page batch, so no long-lived job can
+    // exceed worker timeouts and the existing cooperative pause still works.
+    await pauseSyncJob(syncJobId, finalPatch);
+    await enqueueSyncJob({
+      name: 'anime-import',
+      provider: 'tenrai',
+      jobType: JOB_TYPES.JIKAN_IMPORT,
+      mode,
+      page: currentPage,
+      payload: { mode, startPage: currentPage, maxPages, specificId },
+      data: { mode, startPage: currentPage, maxPages, specificId },
+    });
   } else {
     // Ran out of maxPages for this invocation without reaching the end of
     // the dataset — PAUSED, same as the old in-memory job manager, so
@@ -392,6 +424,7 @@ const handlersByName: Record<SyncJobName, (job: Job<any>) => Promise<unknown>> =
   'news-sync': handleNewsSync,
   'episode-backfill': handleEpisodeBackfill,
   'badges:maturation': handleBadgeMaturation,
+  'dead-letter:sweep': handleDeadLetterSweep,
 };
 
 // Job names BullMQ's repeatable scheduler (src/lib/queue/recurring.ts) can
@@ -406,6 +439,7 @@ const autoTrackedJobMeta: Partial<Record<SyncJobName, { provider: string; jobTyp
   'sync:airing': { provider: 'anilist', jobType: JOB_TYPES.AIRING },
   'episode-backfill': { provider: 'multi', jobType: JOB_TYPES.EPISODE_BACKFILL },
   'badges:maturation': { provider: 'internal', jobType: JOB_TYPES.BADGE_MATURATION },
+  'dead-letter:sweep': { provider: 'internal', jobType: JOB_TYPES.DEAD_LETTER_SWEEP },
 };
 
 export async function processSyncJob(job: Job): Promise<unknown> {
@@ -459,6 +493,8 @@ export function describeJobForDeadLetter(job: Job): { provider: string; entityTy
       return { provider: 'multi', entityType: 'EPISODE', externalId: String(syncJobId) };
     case 'badges:maturation':
       return { provider: 'internal', entityType: 'BADGE_MATURATION', externalId: String(syncJobId) };
+    case 'dead-letter:sweep':
+      return { provider: 'internal', entityType: 'DEAD_LETTER_SWEEP', externalId: String(syncJobId) };
     default:
       return { provider: 'unknown', entityType: 'UNKNOWN', externalId: String(syncJobId) };
   }

@@ -14,16 +14,19 @@ export default function GenreDetailPage() {
   const [animes, setAnimes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortBy, setSortBy] = useState('score');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
     async function load() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/genres/${slug}?sortBy=${sortBy}`);
+        const res = await fetch(`/api/genres/${slug}?sortBy=${sortBy}&page=${page}&limit=50`);
         if (res.ok) {
           const data = await res.json();
           setGenre(data.genre);
           setAnimes(data.animes || []);
+          setTotalPages(Math.max(1, data.pagination?.totalPages || 1));
         }
       } catch (e) {
         console.error(e);
@@ -32,7 +35,7 @@ export default function GenreDetailPage() {
       }
     }
     if (slug) load();
-  }, [slug, sortBy]);
+  }, [slug, sortBy, page]);
 
   if (loading) {
     return (
@@ -86,7 +89,10 @@ export default function GenreDetailPage() {
         ].map((s) => (
           <button
             key={s.key}
-            onClick={() => setSortBy(s.key)}
+            onClick={() => {
+              setSortBy(s.key);
+              setPage(1);
+            }}
             style={{
               padding: '6px 14px',
               borderRadius: '6px',
@@ -110,6 +116,28 @@ export default function GenreDetailPage() {
             <AnimeCard key={a.id} anime={a} />
           ))}
         </AnimeGrid>
+      )}
+
+      {!loading && totalPages > 1 && (
+        <nav aria-label={`${genre.name} anime pages`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', marginTop: '24px' }}>
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+            style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,.12)', background: '#14161C', color: '#fff', opacity: page <= 1 ? 0.45 : 1 }}
+          >
+            Previous
+          </button>
+          <span aria-live="polite" style={{ color: '#A1A1AA', fontSize: '13px' }}>Page {page} of {totalPages}</span>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+            style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,.12)', background: '#14161C', color: '#fff', opacity: page >= totalPages ? 0.45 : 1 }}
+          >
+            Next
+          </button>
+        </nav>
       )}
     </div>
   );

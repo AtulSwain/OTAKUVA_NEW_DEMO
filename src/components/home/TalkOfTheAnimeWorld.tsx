@@ -30,11 +30,17 @@ export const TalkOfTheAnimeWorld: React.FC<TalkOfTheAnimeWorldProps> = ({ anime 
   const { user, openAuthModal } = useAuth();
   const [interested, setInterested] = useState(false);
   const [interestCount, setInterestCount] = useState(0);
+  const animeId = anime?.id;
 
   useEffect(() => {
-    if (!anime) return;
-    fetch(`/api/anime/${anime.id}/interest`).then((response) => response.ok ? response.json() : null).then((data) => { if (data) { setInterested(Boolean(data.active)); setInterestCount(data.count || 0); } }).catch(() => {});
-  }, [anime?.id]);
+    if (!animeId) return;
+    const controller = new AbortController();
+    fetch(`/api/anime/${animeId}/interest`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) { setInterested(Boolean(data.active)); setInterestCount(data.count || 0); } })
+      .catch((error) => { if (error?.name !== 'AbortError') return; });
+    return () => controller.abort();
+  }, [animeId]);
 
   if (!anime) return null;
 

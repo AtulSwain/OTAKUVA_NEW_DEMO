@@ -32,11 +32,16 @@ function emit() {
 }
 
 if (typeof window !== 'undefined') {
-  // Some browsers only offer installation once a service worker is active.
-  if ('serviceWorker' in navigator) {
+  // The service worker is a production feature. Registering it on localhost
+  // makes a stopped/restarting dev server look like the user's Wi-Fi failed.
+  if ('serviceWorker' in navigator && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
     const register = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
     if (document.readyState === 'complete') register();
     else window.addEventListener('load', register, { once: true });
+  } else if ('serviceWorker' in navigator && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      registrations.forEach((registration) => registration.unregister());
+    }).catch(() => {});
   }
   window.addEventListener('beforeinstallprompt', (event) => {
     // Keep the browser's mini-infobar from appearing; our button shows instead.

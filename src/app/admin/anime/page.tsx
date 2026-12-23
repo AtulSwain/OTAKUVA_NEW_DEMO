@@ -7,7 +7,7 @@ export default function AdminAnimeDashboardPage() {
   const [job, setJob] = useState<ImportJobState | null>(null);
   const [metrics, setMetrics] = useState<any>({});
   const [isProcessing, setIsProcessing] = useState(false);
-  const [startPageInput, setStartPageInput] = useState('1');
+  const [startPageInput, setStartPageInput] = useState('');
 
   const fetchStatus = async () => {
     try {
@@ -36,8 +36,9 @@ export default function AdminAnimeDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action,
-          startPage: parseInt(startPageInput, 10) || 1,
-          maxPages: 5,
+          ...(parseInt(startPageInput, 10) > 0 ? { startPage: parseInt(startPageInput, 10) } : {}),
+          mode: 'FULL',
+          maxPages: 20,
         }),
       });
       if (res.ok) {
@@ -64,10 +65,10 @@ export default function AdminAnimeDashboardPage() {
     >
       <div>
         <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#EDEDEF', textTransform: 'uppercase' }}>
-          ADMIN / ANIME CATALOG & JIKAN INGESTION
+          ADMIN / ANIME CATALOG & TENRAI INGESTION
         </h1>
         <p style={{ fontSize: '13px', color: '#A1A1AA', marginTop: '4px' }}>
-          Manage canonical anime records, trigger rate-limited Jikan v4 imports, and monitor ingestion progress.
+          Import the full public MAL anime catalogue in rate-limited batches. The job continues automatically until every catalogue page is processed.
         </p>
       </div>
 
@@ -113,7 +114,7 @@ export default function AdminAnimeDashboardPage() {
         </div>
       </div>
 
-      {/* Jikan Ingestion Job Card */}
+      {/* Full-catalog ingestion job card */}
       <div
         style={{
           background: '#18181B',
@@ -126,7 +127,7 @@ export default function AdminAnimeDashboardPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#EDEDEF' }}>Jikan v4 Ingestion Job Engine</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#EDEDEF' }}>Full Anime Catalogue Import</h2>
           <span
             style={{
               padding: '4px 10px',
@@ -206,6 +207,7 @@ export default function AdminAnimeDashboardPage() {
             <input
               type="number"
               min="1"
+              placeholder="Resume"
               value={startPageInput}
               onChange={(e) => setStartPageInput(e.target.value)}
               style={{
@@ -236,7 +238,7 @@ export default function AdminAnimeDashboardPage() {
               opacity: isProcessing || job?.status === 'RUNNING' ? 0.5 : 1,
             }}
           >
-            Start / Resume Ingestion Batch (5 Pages)
+            Start / Resume Full Import (20 Pages)
           </button>
 
           <button

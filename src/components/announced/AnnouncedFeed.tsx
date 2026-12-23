@@ -36,7 +36,7 @@ export function AnnouncedFeed({
     try {
       const qs = new URLSearchParams({ limit: String(PAGE), offset: String(from) });
       if (nextFormat) qs.set('format', nextFormat);
-      const res = await fetch(`/api/announced?${qs}`, { cache: 'no-store' });
+      const res = await fetch(`/api/announced?${qs}`);
       if (!res.ok) throw new Error(String(res.status));
       const d = await res.json();
       setItems((prev) => (from === 0 ? d.items : [...prev, ...d.items]));

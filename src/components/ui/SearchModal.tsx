@@ -46,6 +46,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const [activeTab, setActiveTab] = useState<'ALL' | 'ANIME' | 'STUDIOS' | 'PEOPLE' | 'NEWS' | 'SPACES'>('ALL');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [data, setData] = useState<{
     anime: any[];
@@ -54,6 +55,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     news: any[];
     communities: any[];
     franchises: any[];
+    characters?: any[];
   }>({
     anime: [],
     studios: [],
@@ -61,6 +63,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     news: [],
     communities: [],
     franchises: [],
+    characters: [],
   });
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -139,29 +142,39 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   useEffect(() => {
     if (!isOpen) return;
 
+    const q = query.trim();
+    if (!q) {
+      setData({ anime: [], studios: [], people: [], news: [], communities: [], franchises: [], characters: [] });
+      setIsLoading(false);
+      setSearchError(null);
+      setSelectedIndex(0);
+      return;
+    }
+
+    const controller = new AbortController();
     setIsLoading(true);
-    let isCancelled = false;
+    setSearchError(null);
 
     const timer = setTimeout(async () => {
       try {
-        const q = query.trim();
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (!isCancelled) {
-            setData(json);
-            setSelectedIndex(0);
-          }
-        }
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(`Search request failed: ${res.status}`);
+        const json = await res.json();
+        setData(json);
+        setSelectedIndex(0);
       } catch (err) {
-        console.error('Command search error:', err);
+        if ((err as Error).name !== 'AbortError') {
+          console.error('Command search error:', err);
+          setSearchError('Search is temporarily unavailable. Please try again.');
+          setData({ anime: [], studios: [], people: [], news: [], communities: [], franchises: [], characters: [] });
+        }
       } finally {
-        if (!isCancelled) setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     }, 150);
 
     return () => {
-      isCancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [query, isOpen]);
@@ -170,6 +183,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const visibleAnime = activeTab === 'ALL' || activeTab === 'ANIME' ? data.anime : [];
   const visibleStudios = activeTab === 'ALL' || activeTab === 'STUDIOS' ? data.studios : [];
   const visiblePeople = activeTab === 'ALL' || activeTab === 'PEOPLE' ? data.people : [];
+  const visibleCharacters = activeTab === 'ALL' || activeTab === 'PEOPLE' ? (data.characters || []) : [];
   const visibleNews = activeTab === 'ALL' || activeTab === 'NEWS' ? data.news : [];
   const visibleCommunities = activeTab === 'ALL' || activeTab === 'SPACES' ? data.communities : [];
   // Franchise has no dedicated tab (a small, secondary result type) — shown
@@ -186,11 +200,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   visibleAnime.forEach((a) => flatItems.push({ id: `anime_${a.id}`, href: `/anime/${a.slug || a.id}` }));
   visibleStudios.forEach((s) => flatItems.push({ id: `studio_${s.id}`, href: `/studios/${s.slug || s.id}` }));
   visiblePeople.forEach((p) => flatItems.push({ id: `person_${p.id}`, href: `/people/${p.slug || p.id}` }));
+  visibleCharacters.forEach((c) => flatItems.push({ id: `char_${c.id}`, href: `/character/${c.slug || c.id}` }));
   visibleNews.forEach((n) => flatItems.push({ id: `news_${n.id}`, href: `/news/${n.slug || n.id}` }));
   visibleCommunities.forEach((c) => flatItems.push({ id: `comm_${c.id}`, href: `/community/${c.slug || c.id}` }));
   visibleFranchises.forEach((f) => flatItems.push({ id: `franchise_${f.id}`, href: `/franchise/${f.slug || f.id}` }));
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' && flatItems.length === 0) return;
+    if (e.key === 'ArrowUp' && flatItems.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((prev) => (prev < flatItems.length - 1 ? prev + 1 : 0));
@@ -220,7 +237,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   const totalResultsCount =
-    visibleAnime.length + visibleStudios.length + visiblePeople.length + visibleNews.length + visibleCommunities.length + visibleFranchises.length;
+    visibleAnime.length + visibleStudios.length + visiblePeople.length + visibleCharacters.length + visibleNews.length + visibleCommunities.length + visibleFranchises.length;
 
   return (
     <div className={styles.backdrop} onClick={onClose} role="dialog" aria-modal="true" aria-label="Search">
@@ -242,6 +259,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             autoCapitalize="none"
             spellCheck={false}
             aria-label="Search anime, studios, artists, news and spaces"
+            aria-controls="otakuva-search-results"
             className={styles.input}
             placeholder="Search anime, studios, news"
             value={query}
@@ -293,7 +311,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             className={`${styles.tabBtn} ${activeTab === 'PEOPLE' ? styles.tabBtnActive : ''}`}
             onClick={() => setActiveTab('PEOPLE')}
           >
-            Artists {data.people?.length > 0 ? `(${data.people.length})` : ''}
+            People {data.people?.length + (data.characters?.length ?? 0) > 0 ? `(${data.people.length + (data.characters?.length ?? 0)})` : ''}
           </button>
           <button
             type="button"
@@ -312,7 +330,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         </div>
 
         {/* Results & Suggestions Scrollable Area */}
-        <div className={styles.resultsContainer} role="listbox" aria-label="Search results">
+        <div id="otakuva-search-results" className={styles.resultsContainer} role="listbox" aria-label="Search results">
           {/* Recent Searches (when query is empty) */}
           {query.trim() === '' && recentSearches.length > 0 && (
             <div className={styles.resultGroup}>
@@ -371,17 +389,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           {/* No results state */}
           {query.trim() !== '' && !isLoading && totalResultsCount === 0 && (
             <div className={styles.noResultsState}>
-              <p className={styles.noResultsTitle}>No results found for &ldquo;{query}&rdquo;</p>
+              <p className={styles.noResultsTitle}>{searchError || `No results found for “${query}”`}</p>
               <p className={styles.noResultsDesc}>
-                Try checking for typos, searching by alternate Japanese titles, or exploring the general catalog.
+                {searchError ? 'Check your connection and try again.' : 'Try checking for typos, searching by alternate Japanese titles, or exploring the general catalog.'}
               </p>
-              <Link
-                href={`/search?q=${encodeURIComponent(query)}`}
-                onClick={onClose}
-                className={styles.catalogSearchLink}
-              >
-                See all catalog results for &ldquo;{query}&rdquo; <ArrowRight size={13} />
-              </Link>
+              {!searchError && (
+                <Link
+                  href={`/search?q=${encodeURIComponent(query)}`}
+                  onClick={onClose}
+                  className={styles.catalogSearchLink}
+                >
+                  See all catalog results for &ldquo;{query}&rdquo; <ArrowRight size={13} />
+                </Link>
+              )}
             </div>
           )}
 
@@ -545,6 +565,42 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                       <div className={styles.resultMeta}>
                         <span className={styles.metaBadge}>Person</span>
                         <span>{person.primaryRole || 'Staff & Cast'}</span>
+                      </div>
+                    </div>
+                    <ArrowRight size={14} className={styles.itemArrow} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Characters (2026-11-06) */}
+          {visibleCharacters.length > 0 && (
+            <div className={styles.resultGroup}>
+              <span className={styles.groupHeading}>Characters</span>
+              {visibleCharacters.map((c) => {
+                const itemIndex = flatItems.findIndex((x) => x.id === `char_${c.id}`);
+                const isSelected = selectedIndex === itemIndex;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => handleItemClick(`/character/${c.slug || c.id}`)}
+                    role="option"
+                    aria-selected={isSelected}
+                    data-active={isSelected ? 'true' : undefined}
+                    className={`${styles.resultItem} ${isSelected ? styles.resultItemActive : ''}`}
+                  >
+                    <div
+                      className={styles.resultAvatar}
+                      style={c.imageUrl ? { backgroundImage: `url("${c.imageUrl}")`, backgroundSize: 'cover', backgroundPosition: 'center top' } : undefined}
+                    >
+                      {!c.imageUrl && <Users2 size={16} />}
+                    </div>
+                    <div className={styles.resultInfo}>
+                      <span className={styles.resultTitle}>{sanitizePublicEntityName(c.name)}</span>
+                      <div className={styles.resultMeta}>
+                        <span className={styles.metaBadge}>Character</span>
+                        {c.anime && <span>{c.anime.title}</span>}
                       </div>
                     </div>
                     <ArrowRight size={14} className={styles.itemArrow} />

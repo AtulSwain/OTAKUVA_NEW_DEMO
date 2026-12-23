@@ -38,6 +38,7 @@ import { CommunityScoreBadge } from '../components/rating/CommunityScoreBadge';
 import { VerdictCount } from '../components/rating/VerdictCount';
 import { StudioCardGrid } from '../components/studios/StudiosDirectory';
 import { SponsorAdRail } from '../components/monetization/SponsorAdRail';
+import { JumpFestaFeature } from '../components/home/JumpFestaFeature';
 import type { CreatorDirectoryData } from '../lib/creator/creatorDirectory';
 
 type HomeAnime = Anime & { posterUrl?: string };
@@ -129,8 +130,18 @@ export function HomeClient({
 
   return (
     <div className={styles.page}>
+      <JumpFestaFeature />
       <main className={styles.main}>
         {fp && <Masthead data={fp} username={user?.username ?? null} displayName={user?.displayName ?? null} onJoin={() => openAuthModal('register')} />}
+
+        {fp && <nav className={styles.homeGuide} aria-label="Jump to a homepage section">
+          <span className={styles.guideLabel}>Explore</span>
+          <a href="#on-air"><span className={styles.guideDot} />On air</a>
+          <a href="#latest-reviews">Reviews</a>
+          <a href="#rankings">Rankings</a>
+          <a href="#this-season">This season</a>
+          <a href="#news-desk">News desk</a>
+        </nav>}
 
         <SponsorAdRail />
 
@@ -209,7 +220,7 @@ export function HomeClient({
           <>
             {(data.topRated?.length ?? 0) > 0 && (
               <section className={front.block} aria-labelledby="top-rated">
-                <SectionHead kicker="Already out · ranked" title="Top Rated" id="top-rated" href="/rankings" linkLabel="All rankings" />
+                <SectionHead kicker="Provider-wide scores" title="Highest Scored" id="top-rated" href="/rankings" linkLabel="Community leaderboard" />
                 <div className={styles.rail}>
                   {(data.topRated || []).map((anime, idx) => {
                     const title = getAnimeDisplayTitle(anime);
@@ -313,7 +324,7 @@ export function HomeClient({
                 firstYear: null,
                 latestYear: null,
                 posters: studio.knownFor.map((a) => a.posterImage || a.posterUrl).filter((p): p is string => typeof p === 'string' && p.length > 0).slice(0, 3),
-                knownFor: studio.knownFor[0] ? getAnimeDisplayTitle(studio.knownFor[0]) : null,
+                knownFor: studio.knownFor.map((work) => getAnimeDisplayTitle(work)).filter(Boolean).join(' · ') || null,
               }))}
             />
           </section>

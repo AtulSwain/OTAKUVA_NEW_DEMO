@@ -46,3 +46,5 @@
   padding-left: var(--page-gutter);
   padding-right: var(--page-gutter);
 }
+.skipLink { position: fixed; left: 14px; top: 12px; z-index: 1000; transform: translateY(-160%); padding: 10px 14px; border-radius: 10px; background: #fff; color: #111113; font-weight: 750; transition: transform .15s ease; }
+.skipLink:focus { transform: translateY(0); }

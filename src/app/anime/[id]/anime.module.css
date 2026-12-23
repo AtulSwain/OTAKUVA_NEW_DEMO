@@ -137,7 +137,7 @@
 .metadataCard {
   background-color: var(--surface-base, #101010);
   border: 1px solid var(--border-default, #292929);
-  border-radius: 9px;
+  border-radius: var(--ui-control-radius);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -146,7 +146,7 @@
 @media (max-width: 768px) {
   .metadataCard {
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -250,7 +250,7 @@
 
 .relatedCard {
   border: 1px solid var(--border-default, #292929);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background-color: var(--surface-base, #101010);
   text-decoration: none;
@@ -381,14 +381,14 @@
 .contentSection {
   background: var(--surface-base, #101012);
   border: 1px solid var(--border-default, #242428);
-  border-radius: 10px;
+  border-radius: var(--ui-card-radius);
   padding: 20px 22px;
 }
 
 @media (max-width: 768px) {
   .contentSection {
     padding: 14px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
 }
 
@@ -402,7 +402,7 @@
 .sidebarCard {
   background-color: var(--surface-base, #101012);
   border: 1px solid var(--border-default, #242428);
-  border-radius: 10px;
+  border-radius: var(--ui-card-radius);
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
@@ -474,7 +474,7 @@
 /* Related titles: artwork-first tiles instead of boxed cards. */
 .relatedCardsGrid { gap: 20px; }
 .relatedCard { background: none; border: 0; border-radius: 0; padding: 0; }
-.relatedThumb { border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform var(--transition-normal); }
+.relatedThumb { border-radius: var(--ui-card-radius); overflow: hidden; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06); transition: transform var(--transition-normal); }
 .relatedCard:hover .relatedThumb { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .relatedThumb { transition: none; } .relatedCard:hover .relatedThumb { transform: none; } }
 

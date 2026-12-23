@@ -39,7 +39,7 @@ type Row = {
   first_year: number | null;
   latest_year: number | null;
   posters: (string | null)[] | null;
-  known_for: string | null;
+  known_for: (string | null)[] | null;
 };
 
 const LOCAL_LOGO = /^\/brand\/studios\/[\w-]+\.(png|jpe?g|webp)$/;
@@ -72,7 +72,7 @@ export async function buildStudioDirectory(): Promise<DirectoryStudio[]> {
            COUNT(*)::int AS works,
            MIN(w.y)::int AS first_year, MAX(w.y)::int AS latest_year,
            (ARRAY_AGG(w.poster ORDER BY w.rn) FILTER (WHERE w.rn <= 3 AND w.poster IS NOT NULL)) AS posters,
-           MAX(w.title) FILTER (WHERE w.rn = 1) AS known_for
+           ARRAY_AGG(w.title ORDER BY w.rn) FILTER (WHERE w.rn <= 3) AS known_for
     FROM "Studio" s
     JOIN w ON w.sid = s.id
     WHERE s."publicationState" = 'PUBLISHED' AND s.status <> 'MERGED'
@@ -97,7 +97,10 @@ export async function buildStudioDirectory(): Promise<DirectoryStudio[]> {
         firstYear: r.first_year && r.first_year > 1900 ? r.first_year : null,
         latestYear: r.latest_year && r.latest_year > 1900 ? r.latest_year : null,
         posters: posters.slice(0, 3),
-        knownFor: r.known_for ? sanitizePublicEntityName(r.known_for) || null : null,
+        knownFor: (r.known_for || [])
+          .map((title) => (typeof title === 'string' ? sanitizePublicEntityName(title) : null))
+          .filter((title): title is string => Boolean(title))
+          .join(' · ') || null,
       },
     ];
   });

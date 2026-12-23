@@ -11,6 +11,14 @@
 
 html {
   scroll-behavior: smooth;
+  /* No scroll anchoring: pages stream in section by section, and anchoring
+     made the view chase that content down the page (ScrollReset.tsx). */
+  overflow-anchor: none;
+}
+
+body {
+  overflow-anchor: none;
+  overflow-x: hidden;
 }
 
 html,
@@ -60,7 +68,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
-  font-size: var(--font-display, 24px);
+  /* Was var(--font-display) — a font FAMILY token, so the size was invalid and
+     bare h1s fell back to body size (fixed 2026-11-06). */
+  font-size: 24px;
   font-weight: 800;
 }
 
@@ -110,6 +120,20 @@ input:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.4);
   outline-offset: 2px;
 }
+
+/* Consistent native controls for legacy screens that do not provide a module
+   rule. Component-specific controls remain free to use their own pill style. */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  min-height: var(--ui-control-height, 42px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--ui-control-radius, 12px);
+  background: var(--surface-base);
+  color: var(--text-primary);
+}
+input::placeholder,
+textarea::placeholder { color: var(--text-muted); }
 
 /* Accessibility & Motion reduction */
 @media (prefers-reduced-motion: reduce) {

@@ -307,6 +307,8 @@ export async function getAnimeStaffData(animeId: string) {
         name: s.person.name,
         nameKanji: s.person.nameKanji,
         imageUrl: s.person.imageUrl,
+        about: s.person.about,
+        occupations: s.person.occupations,
       },
     }));
   }

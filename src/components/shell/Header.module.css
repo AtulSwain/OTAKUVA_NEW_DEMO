@@ -25,10 +25,10 @@
 }
 
 .headerInner {
-  max-width: var(--max-content-width, 1540px);
+  max-width: var(--page-max, 1600px);
   margin: 0 auto;
   height: 100%;
-  padding: 0 var(--space-6);
+  padding: 0 var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -82,9 +82,10 @@
 }
 
 .brandWordmark {
-  font-family: var(--font-sans-family);
+  /* Keep the wordmark on the previous site font; only the weight is stronger. */
+  font-family: sans-serif;
   font-size: var(--font-wordmark, 23px);
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.08em;
   color: #FFFFFF;
   text-transform: uppercase;
@@ -637,7 +638,7 @@ a.notifItem:hover {
 .headerScrolled { background-color: rgba(20, 20, 22, 0.82); }
 .headerInner { max-width: none; padding: 0 var(--page-gutter); gap: 32px; }
 .leftGroup { gap: 40px; }
-.brandWordmark { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; text-transform: none; }
+.brandWordmark { font-size: 22px; font-weight: 900; letter-spacing: -0.04em; text-transform: none; }
 .navlinks { gap: 4px; margin-right: auto; }
 .navLink { padding: 8px 14px; font-size: 15px; font-weight: 500; color: rgba(245, 245, 247, 0.62); border-radius: var(--radius-pill); }
 .navLink:hover { color: #fff; }
@@ -912,3 +913,20 @@ a.notifItem:hover {
 
 /* Page frame (2026-10-28): same centred width and side gutter as every page. */
 .headerInner { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+
+/* Shared navigation polish for mouse, keyboard and touch users. */
+.navLink {
+  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+.navLink:focus-visible, .mobileMenuBtn:focus-visible, .dropdownTrigger:focus-visible {
+  outline: 2px solid rgba(228,228,231,.8);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .navLink:hover { transform: translateY(-1px); }
+  .navLinkActive:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navLink { transition: none; }
+  .navLink:hover, .navLinkActive:hover { transform: none; }
+}

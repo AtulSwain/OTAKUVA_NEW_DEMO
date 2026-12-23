@@ -269,7 +269,8 @@ export function HypeBoard() {
           <span className={styles.lbEmptyIcon}>{React.createElement(HYPE_ICONS[level], { size: 20, 'aria-hidden': true })}</span>
           <p className={styles.leaderEmpty}>
             Quiet so far. Open any upcoming anime and call it <strong>{HYPE_LEVEL_INFO[level].label}</strong> — your pick shows up here
-            for everyone.
+            for everyone.{' '}
+            <Link href="/upcoming">Browse upcoming anime</Link>.
           </p>
         </div>
       )}

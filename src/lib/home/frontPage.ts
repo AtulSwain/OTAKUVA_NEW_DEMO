@@ -116,8 +116,13 @@ export async function buildFrontPageSections(now = new Date()) {
         take: 8,
       }),
       prisma.anime.findMany({
-        where: { ...LISTED_ANIME, score: { not: null }, scoredBy: { gte: 10000 } },
-        orderBy: [{ score: { sort: 'desc', nulls: 'last' } }, { scoredBy: 'desc' }],
+        where: {
+          ...LISTED_ANIME,
+          ratingAggregate: { is: { ratingCount: { gt: 0 }, rawAverage: { not: null } } },
+        },
+        // Community leaderboard: member ratings first, then confidence from
+        // the number of members who rated the title.
+        orderBy: [{ ratingAggregate: { bayesianScore: 'desc' } }, { ratingAggregate: { rawAverage: 'desc' } }, { ratingAggregate: { ratingCount: 'desc' } }],
         take: 8,
         select: RANK_SELECT,
       }),

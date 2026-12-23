@@ -15,6 +15,7 @@ import type { ReleaseScheduleItem } from './ReleaseSchedule';
 import { TypedName } from './TypedName';
 import { CommunityScoreBadge } from '../rating/CommunityScoreBadge';
 import { SeasonScene } from './SeasonScene';
+import { currentAnimeSeason, formatCurrentSeason } from '../../lib/season';
 import styles from './FrontPage.module.css';
 
 const whole = new Intl.NumberFormat('en-US');
@@ -107,11 +108,14 @@ export function Masthead({ data, username, displayName = null, onJoin }: { data:
       {/* Signed in: a soft light sweeps across once the greeting lands. */}
       {username && <span className={styles.welcomeSheen} aria-hidden="true" />}
       {/* Seasonal artwork (2026-10-27): fall maple, spring sakura, … */}
-      <SeasonScene season={data.season.season} />
+      {/* Keep the Christmas presentation on Winter 2026 while cached data rolls over. */}
+      {/* Keep the snow presentation through the winter holiday period even
+          while the catalog's broadcast season rolls over in October. */}
+      <SeasonScene season={new Date().getMonth() >= 10 || new Date().getMonth() <= 1 ? 'Winter' : currentAnimeSeason().season} />
       <p className={styles.dateline}>
         <span suppressHydrationWarning>{dateLine ?? ' '}</span>
         <span className={styles.dot} aria-hidden="true" />
-        <Link href="/seasonal">{data.season.season} {data.season.year} season</Link>
+        <Link href="/seasonal">{formatCurrentSeason()} season</Link>
       </p>
       <h1 className={`${styles.mastheadTitle} ${username ? styles.welcomeIn : ''}`}>
         {username ? (
@@ -287,7 +291,7 @@ export function OnAir({ items }: { items: ReleaseScheduleItem[] }) {
   const row = (i: AirItem, kind: 'next' | 'aired') => (
     <li key={i.id}>
       <Link href={`/anime/${i.anime.slug}${kind === 'aired' ? '#episodes' : ''}`} className={styles.airRow}>
-        <span className={styles.airThumb}>{i.anime.posterUrl && <AnimeImage src={i.anime.posterUrl} alt="" fill sizes="64px" />}</span>
+        <span className={styles.airThumb}>{i.anime.posterUrl && <AnimeImage src={i.anime.posterUrl} alt={`${i.anime.title} poster`} fill sizes="64px" />}</span>
         <span className={styles.airText}>
           <strong>{i.anime.title}</strong>
           <span>
@@ -342,7 +346,7 @@ export function OnAir({ items }: { items: ReleaseScheduleItem[] }) {
                 {soon.map((i) => (
                   <article key={i.id} className={`${styles.airCard} ${styles.airCardSoon}`}>
                     <Link href={`/anime/${i.anime.slug}`} className={styles.airCardPoster} aria-label={i.anime.title}>
-                      {i.anime.posterUrl && <AnimeImage src={i.anime.posterUrl} alt="" fill sizes="160px" />}
+                      {i.anime.posterUrl && <AnimeImage src={i.anime.posterUrl} alt={`${i.anime.title} poster`} fill sizes="160px" />}
                     </Link>
                     <div className={styles.airCardBody}>
                       <span className={styles.airCardWhen}>
@@ -423,7 +427,7 @@ export function LatestReviews({
           {episodeNotes.map((n) => (
             <article key={n.id} className={`${styles.review} ${styles.reviewCreator}`}>
               <Link href={`/anime/${n.anime.slug}#retention`} className={styles.reviewAnime}>
-                <span className={styles.reviewPoster}>{n.anime.posterUrl && <AnimeImage src={n.anime.posterUrl} alt="" fill sizes="44px" />}</span>
+                <span className={styles.reviewPoster}>{n.anime.posterUrl && <AnimeImage src={n.anime.posterUrl} alt={`${n.anime.title} poster`} fill sizes="44px" />}</span>
                 <span className={styles.reviewAnimeText}>
                   <span className={styles.reviewOf}>Rated episode {n.episodeNumber} of</span>
                   <strong>{n.anime.title}</strong>
@@ -452,7 +456,7 @@ export function LatestReviews({
         {reviews.slice(0, 4).map((r) => (
           <article key={r.id} className={`${styles.review} ${r.user.isCreator ? styles.reviewCreator : ''}`}>
             <Link href={`/anime/${r.anime.slug}#reviews`} className={styles.reviewAnime}>
-              <span className={styles.reviewPoster}>{r.anime.posterUrl && <AnimeImage src={r.anime.posterUrl} alt="" fill sizes="44px" />}</span>
+              <span className={styles.reviewPoster}>{r.anime.posterUrl && <AnimeImage src={r.anime.posterUrl} alt={`${r.anime.title} poster`} fill sizes="44px" />}</span>
               <span className={styles.reviewAnimeText}>
                 <span className={styles.reviewOf}>Review of</span>
                 <strong>{r.anime.title}</strong>
@@ -505,7 +509,7 @@ function RankTable({ title, items, metric, href }: { title: string; items: RankI
           <li key={a.id}>
             <Link href={`/anime/${a.slug}`} className={styles.rankRow}>
               <span className={`${styles.rankNo} ${i === 0 ? styles.rankGold : i === 1 ? styles.rankSilver : i === 2 ? styles.rankBronze : ''}`}>{i + 1}</span>
-              <span className={styles.rankThumb}><AnimeImage src={a.posterUrl} alt="" fill sizes="34px" /></span>
+              <span className={styles.rankThumb}><AnimeImage src={a.posterUrl} alt={`${a.title} poster`} fill sizes="34px" /></span>
               <span className={styles.rankText}>
                 <strong>{a.title}</strong>
                 <span>{[a.type, a.year, a.genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ')}</span>
@@ -530,13 +534,12 @@ function RankTable({ title, items, metric, href }: { title: string; items: RankI
 }
 
 export function Rankings({ rankings }: { rankings: FrontPageData['rankings'] }) {
-  if (!rankings.mostPopular.length && !rankings.highestRated.length) return null;
+  if (!rankings.highestRated.length) return null;
   return (
     <section className={styles.block} aria-labelledby="rankings">
-      <SectionHead kicker="Charts" title="Rankings" id="rankings" href="/rankings" linkLabel="All rankings" />
-      <div className={`${styles.rankGrid} ${rankings.mostPopular.length && rankings.highestRated.length ? '' : styles.rankSolo}`}>
-        {rankings.mostPopular.length > 0 && <RankTable title="Most popular on OTAKUVA" items={rankings.mostPopular} metric="trackers" href="/top-picks?tab=viewed" />}
-        {rankings.highestRated.length > 0 && <RankTable title="Highest rated" items={rankings.highestRated} metric="score" href="/top-picks?tab=top100" />}
+      <SectionHead kicker="Rated by OTAKUVA members" title="Community Leaderboard" id="rankings" href="/rankings" linkLabel="Full leaderboard" />
+      <div className={`${styles.rankGrid} ${styles.rankSolo}`}>
+        <RankTable title="Highest community scores" items={rankings.highestRated} metric="score" href="/rankings" />
       </div>
     </section>
   );
@@ -641,7 +644,7 @@ export function TrendingDiscussions({ items }: { items: FrontPageData['discussio
           ))}
         </ul>
       ) : (
-        <p className={styles.muted}>No threads yet — start the first one.</p>
+        <p className={styles.muted}>No threads yet — <Link href="/discussions">start the first discussion</Link>.</p>
       )}
     </section>
   );

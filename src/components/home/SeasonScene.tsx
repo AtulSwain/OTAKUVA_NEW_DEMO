@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './SeasonScene.module.css';
 
 /**
@@ -77,6 +77,8 @@ const PALETTES: Record<Season, Palette> = {
  */
 const ARTWORK: Partial<Record<Season, { src: string; small: string; position: string }>> = {
   Fall: { src: '/brand/seasons/fall.webp', small: '/brand/seasons/fall-sm.webp', position: '50% 22%' },
+  // Add the owner-supplied Christmas artwork at these paths when ready.
+  Winter: { src: '/brand/seasons/winter.webp', small: '/brand/seasons/winter.webp', position: '50% 22%' },
 };
 
 // Fixed particle layout (no randomness → same markup on server and client).
@@ -85,6 +87,9 @@ const PARTICLES = [
   { x: 36, d: 1.5, t: 12, s: 0.7 }, { x: 45, d: 5, t: 14, s: 0.9 }, { x: 54, d: 9, t: 11, s: 1 },
   { x: 62, d: 2.5, t: 13, s: 1.2 }, { x: 70, d: 6.5, t: 10, s: 0.8 }, { x: 78, d: 4, t: 12, s: 1 },
   { x: 86, d: 8, t: 11, s: 0.9 }, { x: 93, d: 1, t: 14, s: 1.1 }, { x: 74, d: 10.5, t: 12, s: 0.7 },
+  { x: 13, d: 6, t: 15, s: 1.5 }, { x: 23, d: 10, t: 12, s: 0.65 }, { x: 41, d: 8.5, t: 16, s: 1.35 },
+  { x: 58, d: 4.5, t: 14, s: 0.75 }, { x: 68, d: 11, t: 15, s: 1.55 }, { x: 82, d: 2, t: 13, s: 0.6 },
+  { x: 97, d: 12, t: 16, s: 1.25 }, { x: 32, d: 13, t: 14, s: 0.85 },
 ];
 
 const MAPLE = 'M0,-9 L2,-4 L7,-6 L5,-1 L9,1 L4,3 L5,8 L0,5 L-5,8 L-4,3 L-9,1 L-5,-1 L-7,-6 L-2,-4 Z';
@@ -141,18 +146,21 @@ export function SeasonScene({ season }: { season: string }) {
   const p = PALETTES[key];
   const id = `scene-${key.toLowerCase()}`;
   const rising = key === 'Summer'; // fireflies drift up; everything else falls
+  const [artworkFailed, setArtworkFailed] = useState(false);
+  const artwork = ARTWORK[key] && !artworkFailed ? ARTWORK[key] : null;
 
   return (
     <div className={styles.scene} aria-hidden="true" data-scene="">
-      {ARTWORK[key] ? (
+      {artwork ? (
         <>
           <picture>
-            <source media="(max-width: 760px)" srcSet={ARTWORK[key]!.small} />
+            <source media="(max-width: 760px)" srcSet={artwork.small} />
             <img
-              src={ARTWORK[key]!.src}
+              src={artwork.src}
               alt=""
               className={styles.art}
-              style={{ objectPosition: ARTWORK[key]!.position }}
+              style={{ objectPosition: artwork.position }}
+              onError={() => setArtworkFailed(true)}
               decoding="async"
               fetchPriority="high"
             />
@@ -225,7 +233,7 @@ export function SeasonScene({ season }: { season: string }) {
             className={styles.particle}
             style={{ left: `${q.x}%`, animationDelay: `${-q.d}s`, animationDuration: `${q.t}s` }}
           >
-            <svg viewBox="-10 -10 20 20" width="20" height="20">
+            <svg viewBox="-10 -10 20 20" width={key === 'Winter' ? 30 : 20} height={key === 'Winter' ? 30 : 20}>
               <Particle season={key} color={p.particle[i % p.particle.length]} scale={q.s} />
             </svg>
           </span>
