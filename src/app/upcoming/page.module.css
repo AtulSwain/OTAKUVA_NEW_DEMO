@@ -108,7 +108,18 @@
 
 /* Meta tags under each card (classes were missing — 2026-10-17). */
 .cardMeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tag { padding: 3px 10px; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag { max-width: 100%; padding: 3px 10px; overflow: hidden; border-radius: var(--radius-pill); background: var(--pill-bg); color: var(--text-secondary); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .header { margin-bottom: 24px; padding-bottom: 13px; }
+  .section { margin-bottom: 30px; }
+  .sectionTitle { margin-bottom: 12px; font-size: 14px; }
+  .grid { gap: 14px 10px; }
+  .cardContent { padding: 9px; }
+  .cardTitle { font-size: 12.5px; }
+  .cardMeta { gap: 5px; margin-top: 6px; }
+  .tag { padding: 3px 8px; font-size: 10.5px; }
+}
 
 /* Page title on the shared scale (2026-10-17). Also covers character / genre /
    person / producer / theme pages, which import this module. */

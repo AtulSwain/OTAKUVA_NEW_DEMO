@@ -3,6 +3,7 @@ import { withApiHandler } from '../../../../lib/api/apiHandler';
 import { validateIdOrSlug } from '../../../../lib/security/apiValidator';
 import { AnimeCatalogEngine } from '../../../../lib/engine/anime/animeCatalogEngine';
 import { getAuthUserFromRequest } from '../../../../lib/auth';
+import { refreshUpcomingAnimeCatalog } from '../../../../lib/catalog/upcomingAnimeRefresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ export const GET = withApiHandler('AnimeDetail', async (request: NextRequest, { 
     );
   }
 
+  await refreshUpcomingAnimeCatalog();
   const authUser = await getAuthUserFromRequest(request);
   const anime = await AnimeCatalogEngine.getAnimeByIdOrSlug(validation.value, authUser?.id);
 

@@ -13,11 +13,29 @@ interface UpcomingItem {
   status: string;
   season: string | null;
   year: number | null;
+  seasonYear: number | null;
   startDate: string | null;
   datePrecision: string;
-  posterUrl: string;
+  posterUrl: string | null;
   genres: string[];
   studios: string[];
+}
+
+function releaseLabel(item: UpcomingItem) {
+  if (!item.startDate || item.datePrecision === 'UNKNOWN') {
+    return item.season && (item.seasonYear || item.year)
+      ? `${item.season} ${item.seasonYear || item.year}`
+      : item.year ? String(item.year) : null;
+  }
+  const date = new Date(item.startDate);
+  if (Number.isNaN(date.getTime())) return item.year ? String(item.year) : null;
+  if (item.datePrecision === 'DAY') {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
+  if (item.datePrecision === 'MONTH') {
+    return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  return String(date.getUTCFullYear());
 }
 
 export default function UpcomingPage() {
@@ -70,7 +88,7 @@ export default function UpcomingPage() {
         <h4 className={styles.cardTitle}>{item.title}</h4>
         <div className={styles.cardMeta}>
           <span className={styles.tag}>{item.type}</span>
-          {item.year && <span className={styles.tag}>{item.season ? `${item.season} ${item.year}` : item.year}</span>}
+          {releaseLabel(item) && <span className={styles.tag}>{releaseLabel(item)}</span>}
           {item.studios.length > 0 && <span className={styles.tag}>{typeof item.studios[0] === 'string' ? item.studios[0] : (item.studios[0] as any)?.name}</span>}
         </div>
       </div>

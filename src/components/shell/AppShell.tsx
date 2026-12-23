@@ -27,6 +27,7 @@ const ShellContent: React.FC<AppShellProps> = ({ children }) => {
   // Home and single-anime pages open with a full-bleed hero under the header.
   const isBleed =
     pathname === '/' ||
+    pathname === '/jump-festa' ||
     (/^\/anime\/[^/]+$/.test(pathname) && !['/anime/airing', '/anime/rankings', '/anime/seasonal'].includes(pathname)) ||
     // Profiles: the banner runs edge to edge; the page constrains its own content.
     /^\/profile\/[^/]+$/.test(pathname) ||
@@ -47,7 +48,7 @@ const ShellContent: React.FC<AppShellProps> = ({ children }) => {
   // A single community (/community/<slug>) is its own full-screen workspace,
   // Discord-style: no site header, footer or bottom nav around it.
   // The /welcome landing page and the /control admin console are full-screen too.
-  const isImmersive = /^\/community\/(?!create(?:\/|$))[^/]+\/?$/.test(pathname) || pathname === '/welcome' || pathname.startsWith('/auth/') || pathname === '/control' || pathname.startsWith('/control/');
+  const isImmersive = pathname === '/jump-festa' || /^\/community\/(?!create(?:\/|$))[^/]+\/?$/.test(pathname) || pathname === '/welcome' || pathname.startsWith('/auth/') || pathname === '/control' || pathname.startsWith('/control/');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isQuickLogOpen, setIsQuickLogOpen] = useState(false);
 

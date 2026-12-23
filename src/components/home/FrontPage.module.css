@@ -454,3 +454,65 @@
 @media (min-width: 521px) and (max-width: 767px) {
   .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
 }
+
+/* UI refinement pass. Keep the graphite and silver palette while making the
+   homepage hierarchy, surfaces and focus states feel more deliberate. */
+.head {
+  align-items: center;
+  margin-bottom: 22px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid transparent;
+  background: linear-gradient(90deg, var(--border-default), rgba(38, 38, 47, 0.35) 62%, transparent) bottom / 100% 1px no-repeat;
+}
+.kicker { margin-bottom: 8px; font-size: 10px; letter-spacing: .18em; }
+.title { font-size: clamp(21px, 1.9vw, 25px); letter-spacing: -.045em; }
+.more {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,.025);
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+.more:hover { border-color: var(--border-hover); background: rgba(255,255,255,.06); transform: translateX(2px); }
+.masthead {
+  border-color: rgba(255,255,255,.11);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse 46% 120% at 4% 0%, rgba(255,255,255,.12), transparent 72%),
+    radial-gradient(ellipse 38% 90% at 98% 100%, rgba(255,255,255,.055), transparent 70%),
+    linear-gradient(135deg, rgba(255,255,255,.035), transparent 48%),
+    var(--surface-base, #1B1B1E);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 64px -44px rgba(0,0,0,.95);
+}
+.search input { background: rgba(10,10,12,.48); }
+.search button { transition: background var(--transition-fast), transform var(--transition-fast); }
+.search button:hover { background: #dedee2; transform: translateY(-1px); }
+.airFeature, .airCard, .review, .rankCard, .newsLeadImg {
+  border-color: rgba(255,255,255,.085);
+  box-shadow: var(--depth-1);
+}
+.airFeature { border-radius: 20px; }
+.airCard { border-radius: 16px; }
+.review { padding: 18px; border: 1px solid var(--border-subtle); border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+.rankCard { padding: 18px; border: 1px solid var(--border-subtle); border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+.soonCard { border: 1px solid rgba(255,255,255,.055); background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(255,255,255,.018)); }
+.seasonPoster, .newsLeadImg, .studioPoster { border-radius: 14px; }
+.thread, .history, .comm { transition: background var(--transition-fast), transform var(--transition-fast); }
+.thread:hover, .history:hover { transform: translateX(3px); }
+.comm:hover { transform: translateY(-1px); }
+.masthead :focus-visible, .head a:focus-visible, .onAir a:focus-visible, .seasonCard:focus-visible,
+.newsLead:focus-visible, .headlines a:focus-visible, .thread:focus-visible, .comm:focus-visible, .history:focus-visible {
+  outline: 2px solid rgba(228,228,231,.78);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .head { align-items: flex-end; margin-bottom: 18px; padding-bottom: 11px; }
+  .title { font-size: 21px; }
+  .more { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  .masthead { border-radius: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .more, .search button, .thread, .history, .comm { transition: none; }
+  .more:hover, .thread:hover, .history:hover, .comm:hover { transform: none; }
+}

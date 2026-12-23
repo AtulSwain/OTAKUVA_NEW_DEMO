@@ -1,69 +1,52 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/prisma';
-import { defaultAnimeProvider } from '../../../lib/providers';
-import { syncEngine } from '../../../lib/syncEngine';
+import { classifyAnimeStatus } from '../../../lib/anime/animeStatus';
+import { refreshUpcomingAnimeCatalog } from '../../../lib/catalog/upcomingAnimeRefresh';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    let upcoming = await prisma.anime.findMany({
-      where: {
-        OR: [
-          { status: 'Not Yet Aired' },
-          { status: 'NOT_YET_AIRED' },
-          { year: { gte: new Date().getFullYear() } },
-        ],
-      },
-      orderBy: [{ year: 'asc' }, { popularity: 'asc' }],
-      take: 60,
-      include: {
-        animeGenres: { include: { genre: true } },
-        animeStudios: { include: { studio: true } },
-      },
-    });
-
-    // If sparse, fetch upcoming anime from provider
-    if (upcoming.length < 5) {
-      try {
-        const providerRes = await defaultAnimeProvider.getUpcomingAnime(1, 25);
-        for (const item of providerRes.items) {
-          try {
-            await syncEngine.ingestAnime(item, 'anilist');
-          } catch (e) {}
-        }
-
-        upcoming = await prisma.anime.findMany({
-          where: {
-            OR: [
-              { status: 'Not Yet Aired' },
-              { status: 'NOT_YET_AIRED' },
-              { year: { gte: new Date().getFullYear() } },
-            ],
-          },
-          orderBy: [{ year: 'asc' }, { popularity: 'asc' }],
-          take: 60,
+    await refreshUpcomingAnimeCatalog();
+    const statuses = (await prisma.anime.findMany({ distinct: ['status'], select: { status: true } }))
+      .map((row) => row.status)
+      .filter((status) => classifyAnimeStatus(status) === 'upcoming');
+    const rows = statuses.length
+      ? await prisma.anime.findMany({
+          where: { status: { in: statuses }, isAdult: false },
+          orderBy: [{ startDate: { sort: 'asc', nulls: 'last' } }, { members: { sort: 'desc', nulls: 'last' } }],
+          take: 300,
           include: {
             animeGenres: { include: { genre: true } },
             animeStudios: { include: { studio: true } },
           },
-        });
-      } catch (err: any) {
-        console.warn('Upcoming anime sync fallback error:', err?.message);
+        })
+      : [];
+    const now = new Date();
+    const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const upcoming = rows.filter((anime) => {
+      if (!anime.startDate) return true;
+      if (anime.datePrecision === 'DAY') return anime.startDate >= todayUtc;
+      if (anime.datePrecision === 'MONTH') {
+        return anime.startDate.getUTCFullYear() > now.getUTCFullYear() ||
+          (anime.startDate.getUTCFullYear() === now.getUTCFullYear() && anime.startDate.getUTCMonth() >= now.getUTCMonth());
       }
-    }
+      if (anime.datePrecision === 'YEAR') return anime.startDate.getUTCFullYear() >= now.getUTCFullYear();
+      return true;
+    });
 
-    const formatted = upcoming.map((a) => ({
+    const formatted = upcoming.slice(0, 100).map((a) => ({
       id: a.id,
       slug: a.slug,
       title: a.canonicalTitle,
       type: a.type,
       status: a.status,
       season: a.season,
-      year: a.year || a.startYear,
+      year: a.startDate && a.datePrecision !== 'UNKNOWN' ? a.startDate.getUTCFullYear() : a.year || a.startYear,
+      seasonYear: a.seasonYear || a.year || a.startYear,
       startDate: a.startDate ? a.startDate.toISOString() : null,
       datePrecision: a.datePrecision,
-      posterUrl: a.posterUrl,
+      posterUrl: a.posterUrl || a.largePosterUrl || null,
       bannerUrl: a.bannerUrl,
       synopsis: a.synopsis,
       genres: a.animeGenres.map((ag) => ag.genre.name),

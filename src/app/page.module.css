@@ -5,6 +5,53 @@
   min-height: 100vh;
 }
 
+/* A compact section guide gives the long front page a clear editorial index. */
+.homeGuide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -4px 0 -2px;
+  padding: 0 2px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 0%, #000 94%, transparent 100%);
+}
+.homeGuide::-webkit-scrollbar { display: none; }
+.guideLabel {
+  flex: none;
+  margin-right: 4px;
+  color: var(--text-muted, #888);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.homeGuide a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border-subtle, #29292e);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  color: var(--text-secondary, #bbb);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
+}
+.homeGuide a:hover, .homeGuide a:focus-visible {
+  border-color: rgba(255,255,255,.28);
+  background: rgba(255,255,255,.075);
+  color: var(--text-primary, #fff);
+  transform: translateY(-1px);
+}
+.guideDot { width: 7px; height: 7px; border-radius: 50%; background: #d4d4d8; box-shadow: 0 0 10px rgba(212,212,216,.36); }
+.page :global(#on-air), .page :global(#latest-reviews), .page :global(#rankings), .page :global(#this-season), .page :global(#news-desk) { scroll-margin-top: 96px; }
+
 .main {
   width: 100%;
   max-width: var(--max-content-width, 1440px);
@@ -16,6 +63,12 @@
   .main {
     padding: 0 16px 60px 16px;
   }
+  .homeGuide { margin-top: -10px; }
+  .homeGuide a { min-height: 32px; padding: 0 11px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeGuide a { transition: none; }
 }
 
 /* Section Header */

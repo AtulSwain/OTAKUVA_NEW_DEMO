@@ -13,6 +13,7 @@ import { getAnimeDisplayTitle } from '../animeTitleResolver';
 import { HYPE_LEVELS, emptyHypeCounts, hypePercent, isHypeLevel, isRetiredHypeLevel, type HypeCounts, type HypeLevel } from './hypeLevels';
 import { notifyFollowersOfCreatorHype } from '../social/followService';
 import { addHypedAnimeToLibrary } from './hypePremiere';
+import { refreshUpcomingAnimeCatalog } from '../catalog/upcomingAnimeRefresh';
 
 export class HypeError extends Error {
   constructor(message: string, public status: number) {
@@ -149,7 +150,7 @@ async function upcomingCandidates(limit: number) {
   if (statuses.length === 0) return [];
   const rows = await prisma.anime.findMany({
     where: { status: { in: statuses }, isAdult: false },
-    select: { id: true, slug: true, canonicalTitle: true, posterUrl: true, type: true, season: true, year: true, startDate: true, datePrecision: true, nextAiringAt: true, nextAiringEpisode: true, members: true },
+    select: { id: true, slug: true, canonicalTitle: true, posterUrl: true, largePosterUrl: true, type: true, season: true, year: true, startDate: true, datePrecision: true, nextAiringAt: true, nextAiringEpisode: true, members: true },
     orderBy: [{ startDate: { sort: 'asc', nulls: 'last' } }, { members: { sort: 'desc', nulls: 'last' } }],
     take: limit * 3,
   });
@@ -159,10 +160,25 @@ async function upcomingCandidates(limit: number) {
     prisma.airingSchedule.findMany({ where: { animeId: { in: ids }, airingAt: { lte: now } }, select: { animeId: true }, distinct: ['animeId'] }),
   ]);
   const started = new Set([...aired.map((r) => r.animeId), ...scheduled.map((r) => r.animeId)]);
-  return rows.filter((r) => !started.has(r.id) && !(r.nextAiringAt && r.nextAiringAt <= now)).slice(0, limit);
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  return rows
+    .filter((r) => {
+      if (started.has(r.id) || (r.nextAiringAt && r.nextAiringAt <= now)) return false;
+      if (!r.startDate) return true;
+      if (r.datePrecision === 'DAY') return r.startDate >= todayUtc;
+      if (r.datePrecision === 'MONTH') {
+        return r.startDate.getUTCFullYear() > now.getUTCFullYear() ||
+          (r.startDate.getUTCFullYear() === now.getUTCFullYear() && r.startDate.getUTCMonth() >= now.getUTCMonth());
+      }
+      if (r.datePrecision === 'YEAR') return r.startDate.getUTCFullYear() >= now.getUTCFullYear();
+      return true;
+    })
+    .slice(0, limit);
 }
 
 export async function buildHypeBoard(kind: HypeLevel | 'upcoming', limit: number): Promise<HypeBoardItem[]> {
+  // Refresh provider dates and posters on the shared 30-minute catalog cadence.
+  await refreshUpcomingAnimeCatalog();
   // A level board ranks by that level's real vote count across EVERY upcoming
   // show (exact counts from the database), so the most-voted show always
   // leads — it's never cut off by a premiere-date window. The 'upcoming' list
@@ -184,13 +200,15 @@ export async function buildHypeBoard(kind: HypeLevel | 'upcoming', limit: number
   }
   const counts = await countsFor(candidates.map((c) => c.id));
   const now = Date.now();
+  const nowDate = new Date(now);
+  const todayUtc = new Date(Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate()));
   const sortKey = new Map<string, [number, number]>();
   let items: HypeBoardItem[] = candidates.map((a) => {
     const c = counts.get(a.id) ?? emptyHypeCounts();
     // Only a real, future, day-precise date (or episode 1's scheduled time) gets
     // a countdown; month/year-only dates are shown as such, never as a day.
     let exact: Date | null = a.nextAiringEpisode === 1 && a.nextAiringAt && a.nextAiringAt.getTime() > now ? a.nextAiringAt : null;
-    if (!exact && a.startDate && a.datePrecision === 'DAY' && a.startDate.getTime() > now) exact = a.startDate;
+    if (!exact && a.startDate && a.datePrecision === 'DAY' && a.startDate >= todayUtc) exact = a.startDate;
     let premiereText: string | null = null;
     if (!exact && a.startDate) {
       const d = a.startDate;
@@ -204,10 +222,10 @@ export async function buildHypeBoard(kind: HypeLevel | 'upcoming', limit: number
       id: a.id,
       slug: a.slug,
       title: getAnimeDisplayTitle(a),
-      posterUrl: a.posterUrl || null,
+      posterUrl: a.posterUrl || a.largePosterUrl || null,
       type: a.type,
       season: a.season,
-      year: a.year,
+      year: a.startDate ? a.startDate.getUTCFullYear() : a.year,
       premiereAt: premiere ? premiere.toISOString() : null,
       premiereText,
       counts: c,

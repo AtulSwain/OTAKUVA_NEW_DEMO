@@ -38,6 +38,7 @@ import { CommunityScoreBadge } from '../components/rating/CommunityScoreBadge';
 import { VerdictCount } from '../components/rating/VerdictCount';
 import { StudioCardGrid } from '../components/studios/StudiosDirectory';
 import { SponsorAdRail } from '../components/monetization/SponsorAdRail';
+import { JumpFestaFeature } from '../components/home/JumpFestaFeature';
 import type { CreatorDirectoryData } from '../lib/creator/creatorDirectory';
 
 type HomeAnime = Anime & { posterUrl?: string };
@@ -129,8 +130,18 @@ export function HomeClient({
 
   return (
     <div className={styles.page}>
+      <JumpFestaFeature />
       <main className={styles.main}>
         {fp && <Masthead data={fp} username={user?.username ?? null} displayName={user?.displayName ?? null} onJoin={() => openAuthModal('register')} />}
+
+        {fp && <nav className={styles.homeGuide} aria-label="Jump to a homepage section">
+          <span className={styles.guideLabel}>Explore</span>
+          <a href="#on-air"><span className={styles.guideDot} />On air</a>
+          <a href="#latest-reviews">Reviews</a>
+          <a href="#rankings">Rankings</a>
+          <a href="#this-season">This season</a>
+          <a href="#news-desk">News desk</a>
+        </nav>}
 
         <SponsorAdRail />
 

@@ -913,3 +913,20 @@ a.notifItem:hover {
 
 /* Page frame (2026-10-28): same centred width and side gutter as every page. */
 .headerInner { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+
+/* Shared navigation polish for mouse, keyboard and touch users. */
+.navLink {
+  transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+.navLink:focus-visible, .mobileMenuBtn:focus-visible, .dropdownTrigger:focus-visible {
+  outline: 2px solid rgba(228,228,231,.8);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .navLink:hover { transform: translateY(-1px); }
+  .navLinkActive:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navLink { transition: none; }
+  .navLink:hover, .navLinkActive:hover { transform: none; }
+}

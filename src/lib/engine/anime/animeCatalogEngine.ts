@@ -14,6 +14,7 @@ import { getAnimeDisplayTitle } from '../../animeTitleResolver';
 import { defaultAnimeProvider } from '../../providers';
 import { syncEngine } from '../../syncEngine';
 import { searchAnimeIdsByTitle } from '../../fuzzySearch';
+import { refreshUpcomingAnimeCatalog } from '../../catalog/upcomingAnimeRefresh';
 
 // See src/lib/search.ts's identical constant for the rationale — same
 // generous-but-bounded cap on fuzzy title matches before the rest of
@@ -34,6 +35,13 @@ export class AnimeCatalogEngine {
     const page = filters.page || 1;
     const limit = Math.min(filters.limit || 50, 100);
     const skip = (page - 1) * limit;
+
+    const statusFilter = (filters.status || '').toLowerCase();
+    const isUpcomingBrowse = statusFilter.includes('upcoming') || statusFilter.includes('not yet');
+    const isCurrentOrFutureSeason = Boolean(
+      filters.season && filters.season !== 'All' && filters.year && filters.year >= new Date().getUTCFullYear()
+    );
+    if (isUpcomingBrowse || isCurrentOrFutureSeason) await refreshUpcomingAnimeCatalog();
 
     // Build Cache Key (excluding authUserId for public catalog cache)
     const cacheKey = `anime:catalog:${JSON.stringify(filters)}`;

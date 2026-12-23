@@ -184,7 +184,10 @@ export class SyncEngine {
     } else {
       animeId = existingAnime.id;
       // Perform field-level sync only if changed
-      if (existingAnime.metadataHash !== normalized.metadataHash) {
+      const missingProviderArtwork =
+        (!overrideMap.has('posterUrl') && (!existingAnime.posterUrl?.trim() || !existingAnime.largePosterUrl?.trim()) && Boolean(normalized.posterUrl)) ||
+        (!overrideMap.has('bannerUrl') && !existingAnime.bannerUrl && Boolean(normalized.bannerUrl));
+      if (existingAnime.metadataHash !== normalized.metadataHash || missingProviderArtwork) {
         const syncData: Record<string, unknown> = {
             canonicalTitle: overrideMap.has('canonicalTitle') ? undefined : finalTitle,
             synopsis: overrideMap.has('synopsis') ? undefined : finalSynopsis,
