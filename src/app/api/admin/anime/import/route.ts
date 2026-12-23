@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
     const action = body.action || 'start'; // start, resume, stop, pause, reset, cancel
-    const mode = (body.mode as ImportMode) || 'TOP';
+    const mode = (body.mode as ImportMode) || 'FULL';
     const startPage = body.startPage ? parseInt(body.startPage, 10) : undefined;
     const maxPages = body.maxPages ? parseInt(body.maxPages, 10) : 5;
     const specificId = body.specificId ? parseInt(body.specificId, 10) : undefined;

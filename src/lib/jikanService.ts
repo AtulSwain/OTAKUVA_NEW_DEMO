@@ -14,7 +14,9 @@ import { prisma } from './prisma';
 import { slugifyTitle } from './jikan';
 import { logger } from './logger';
 
-export const JIKAN_BASE_URL = process.env.JIKAN_BASE_URL || 'https://api.jikan.moe/v4';
+// Jikan's hosted API ended in Oct 2026. Tenrai maintains the compatible
+// public catalogue API, so the existing MAL data mapper can keep working.
+export const JIKAN_BASE_URL = process.env.JIKAN_BASE_URL || 'https://api.tenrai.org/v1';
 
 // In-Memory Cache Entry
 interface CacheEntry<T> {
@@ -48,11 +50,8 @@ export const providerMetrics: ProviderMetrics = {
   status: 'HEALTHY',
 };
 
-// 800ms (≤1.25 req/s) is comfortably under Jikan v4's documented 3 req/s /
-// 60 req/min caps, and CACHE_TTL_MS above matches Jikan's own 24h
-// server-side cache window — reviewed 2026-09-16 against Jikan's terms,
-// no changes needed here. See docs/production/THIRD_PARTY_DATA_COMPLIANCE.md
-// for the same review of anilistProvider.ts, which does need attention.
+// 800ms (≤1.25 req/s) is below Tenrai's published public limit of 4 req/s /
+// 120 req/min. Its API is compatible with the existing MAL response mapper.
 const MIN_REQUEST_INTERVAL_MS = 800; // Safe interval to prevent Jikan 429/504
 
 // A read-then-write "wait if too soon, then stamp lastRequestTime" throttle
@@ -224,6 +223,30 @@ export function jikanFetch<T = any>(
 export async function getJikanAnimeFull(malId: number) {
   const res = await jikanFetch<{ data: any }>(`/anime/${malId}/full`);
   return res?.data || null;
+}
+
+/** A page from the full public anime catalogue, in stable MAL ID order. */
+export async function getJikanAnimeCatalogPage(page = 1, limit = 25) {
+  const res = await jikanFetch<{ data: any[]; pagination?: any }>('/anime', {
+    page,
+    limit: Math.min(100, Math.max(1, limit)),
+    // MAL IDs are stable across updates, so a long resumable import cannot
+    // skip entries as popularity ranks move between page requests.
+    order_by: 'mal_id',
+    sort: 'asc',
+    sfw: true,
+  });
+  if (!res || !Array.isArray(res.data)) throw new Error('Tenrai full catalogue request failed.');
+  const pag = res.pagination || {};
+  return {
+    animes: res.data,
+    pagination: {
+      current_page: pag.current_page || page,
+      last_visible_page: pag.last_visible_page || page,
+      has_next_page: Boolean(pag.has_next_page),
+      items: pag.items,
+    },
+  };
 }
 
 /**

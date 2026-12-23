@@ -23,7 +23,7 @@ import { syncEngine } from '../syncEngine';
 import { getFailoverProvider } from '../providers';
 import { ScheduleEngine } from '../engine/schedule/scheduleEngine';
 import { newsEngine } from '../engine/news/newsEngine';
-import { getJikanAnimeFull, getJikanSeasonalAnime, getJikanTopAnime, syncJikanAnimeToDatabase } from '../jikanService';
+import { getJikanAnimeCatalogPage, getJikanAnimeFull, getJikanSeasonalAnime, getJikanTopAnime, syncJikanAnimeToDatabase } from '../jikanService';
 import { runEpisodeBackfillBatch } from '../catalog/episodeBackfillEngine';
 import { runMaturationBatch } from '../badges/countingService';
 import { logger } from '../logger';
@@ -31,6 +31,7 @@ import { getRedisConnection } from './connection';
 import type { SyncJobName } from './queue';
 import { runDeadLetterSweep } from '../deadLetterSweep';
 import { JOB_TYPES } from './jobTypes';
+import { enqueueSyncJob } from './enqueue';
 import {
   markSyncJobRunning,
   completeSyncJob,
@@ -327,8 +328,9 @@ async function handleAnimeImport(job: Job<AnimeImportData>) {
     }
 
     try {
-      const res =
-        mode === 'SEASON'
+      const res = mode === 'FULL'
+        ? await getJikanAnimeCatalogPage(currentPage, 25)
+        : mode === 'SEASON'
           ? await getJikanSeasonalAnime(new Date().getFullYear(), 'summer', currentPage, 25)
           : await getJikanTopAnime(currentPage, 25);
 
@@ -386,6 +388,20 @@ async function handleAnimeImport(job: Job<AnimeImportData>) {
 
   if (reachedEnd) {
     await completeSyncJob(syncJobId, finalPatch);
+  } else if (mode === 'FULL' && failedPages.length === 0) {
+    // One admin start now walks the full paginated catalogue. Each bounded
+    // worker run hands off to the next page batch, so no long-lived job can
+    // exceed worker timeouts and the existing cooperative pause still works.
+    await pauseSyncJob(syncJobId, finalPatch);
+    await enqueueSyncJob({
+      name: 'anime-import',
+      provider: 'tenrai',
+      jobType: JOB_TYPES.JIKAN_IMPORT,
+      mode,
+      page: currentPage,
+      payload: { mode, startPage: currentPage, maxPages, specificId },
+      data: { mode, startPage: currentPage, maxPages, specificId },
+    });
   } else {
     // Ran out of maxPages for this invocation without reaching the end of
     // the dataset — PAUSED, same as the old in-memory job manager, so

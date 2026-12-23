@@ -133,7 +133,27 @@ export class JikanProvider implements AnimeProvider {
   }
 
   async getAnimeList(page = 1, limit = 25): Promise<{ items: ProviderAnime[]; pagination: ProviderPagination }> {
-    return this.getTopAnime(page, limit);
+    const data = await this.request('/anime', {
+      page,
+      limit: Math.min(100, Math.max(1, limit)),
+      order_by: 'mal_id',
+      sort: 'asc',
+      sfw: true,
+    });
+    if (!data || !Array.isArray(data.data)) {
+      return { items: [], pagination: { currentPage: page, lastVisiblePage: page, hasNextPage: false, totalItems: 0 } };
+    }
+    const pag = data.pagination || {};
+    return {
+      items: data.data.map((item: any) => this.mapJikanAnime(item)),
+      pagination: {
+        currentPage: pag.current_page || page,
+        lastVisiblePage: pag.last_visible_page || page,
+        hasNextPage: Boolean(pag.has_next_page),
+        itemsCount: pag.items?.count,
+        totalItems: pag.items?.total || 0,
+      },
+    };
   }
 
   async getTopAnime(page = 1, limit = 25): Promise<{ items: ProviderAnime[]; pagination: ProviderPagination }> {
