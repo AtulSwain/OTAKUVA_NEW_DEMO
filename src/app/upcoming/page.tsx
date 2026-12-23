@@ -35,7 +35,9 @@ function releaseLabel(item: UpcomingItem) {
   if (item.datePrecision === 'MONTH') {
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
-  return String(date.getUTCFullYear());
+  return item.datePrecision === 'YEAR' && date.getUTCFullYear() === new Date().getUTCFullYear()
+    ? `${date.getUTCFullYear()} · date TBA`
+    : String(date.getUTCFullYear());
 }
 
 export default function UpcomingPage() {

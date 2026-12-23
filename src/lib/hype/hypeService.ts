@@ -214,7 +214,11 @@ export async function buildHypeBoard(kind: HypeLevel | 'upcoming', limit: number
       const d = a.startDate;
       const thisMonth = new Date(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1).getTime();
       if (a.datePrecision === 'MONTH' && d.getTime() >= thisMonth) premiereText = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-      else if (a.datePrecision === 'YEAR' && d.getUTCFullYear() >= new Date(now).getUTCFullYear()) premiereText = String(d.getUTCFullYear());
+      else if (a.datePrecision === 'YEAR' && d.getUTCFullYear() >= new Date(now).getUTCFullYear()) {
+        premiereText = d.getUTCFullYear() === new Date(now).getUTCFullYear()
+          ? `${d.getUTCFullYear()} · date TBA`
+          : String(d.getUTCFullYear());
+      }
     }
     sortKey.set(a.id, exact ? [0, exact.getTime()] : premiereText && a.startDate ? [1, a.startDate.getTime()] : [2, -(a.members ?? 0)]);
     const premiere = exact;

@@ -485,7 +485,7 @@
 .block .lbSoon { top: 8px; left: 8px; right: auto; bottom: auto; }
 
 /* Upcoming card, slimmer (2026-10-26): date top-left, round hype badge bottom-left. */
-.premiereChipTop { top: 8px; right: 8px; bottom: auto; max-width: calc(100% - 16px); padding: 3px 7px; overflow: hidden; font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
+.premiereChipTop { top: 8px; right: 8px; bottom: auto; max-width: calc(100% - 16px); padding: 3px 6px; overflow: hidden; font-size: 10px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .hypeDot {
   position: absolute; left: 8px; bottom: 8px; z-index: 2;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;

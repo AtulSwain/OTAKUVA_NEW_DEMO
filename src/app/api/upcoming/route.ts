@@ -55,9 +55,18 @@ export async function GET() {
 
     // Group logically by confirmed date, season/year, or unconfirmed
     const confirmedDate = formatted.filter((item) => item.datePrecision === 'DAY' && item.startDate);
-    const seasonConfirmed = formatted.filter((item) => item.season && item.year && item.datePrecision !== 'DAY');
-    const yearOnly = formatted.filter((item) => !item.season && item.year);
-    const TBA = formatted.filter((item) => !item.year && !item.startDate);
+    // A year-only 2026 listing has no confirmed slot within the few remaining
+    // days of the year. Keep it visible, but under announcements instead of
+    // presenting it as a confirmed seasonal/year schedule.
+    const unresolvedCurrentYear = (item: (typeof formatted)[number]) =>
+      item.datePrecision === 'YEAR' && item.year === now.getUTCFullYear();
+    const seasonConfirmed = formatted.filter((item) =>
+      item.season && item.year && item.datePrecision !== 'DAY' && !unresolvedCurrentYear(item)
+    );
+    const yearOnly = formatted.filter((item) => !item.season && item.year && !unresolvedCurrentYear(item));
+    const TBA = formatted.filter((item) =>
+      (!item.year && !item.startDate) || unresolvedCurrentYear(item)
+    );
 
     return NextResponse.json({
       total: formatted.length,
